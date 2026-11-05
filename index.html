@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="meta.index.title">Hållbart läge – en interaktiv kurs om hållbar utveckling</title>
+  <meta name="description" content="Lär dig om hållbar utveckling genom att gissa, rangordna och jämföra riktig statistik från WHO, FN och forskningen." data-i18n-content="meta.index.desc">
+  <!-- Typsnitt: Instrument Serif (rubriker) och Instrument Sans (brödtext).
+       Utan internet används reservtypsnitten i style.css, sidan fungerar ändå. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1">
+  <!-- Gemensam stilmall för alla sidor -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Döljer sidan tills lövintrot har startat, så att den inte blinkar förbi.
+       Samma villkor som i js/leaves.js. Om något går fel visas sidan ändå
+       efter 3 sekunder (se html.intro-pending i style.css). -->
+  <script>
+    try {
+      if (/[?&]intro\b/.test(location.search) ||
+          (!sessionStorage.getItem("hallbartlage-intro") &&
+           !matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+        document.documentElement.classList.add("intro-pending");
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body class="">
+  <a class="skip-link" href="#main" data-i18n="nav.skip">Hoppa till innehållet</a>
+
+  <!-- Sidhuvud med logotyp, språkväljare och meny. Samma på alla sidor. -->
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      hållbart läge
+    </a>
+    <!-- Språkväljare. Knapparna kopplas i js/i18n.js (I18N.apply). -->
+    <div class="lang-switch" role="group" aria-label="Välj språk" data-i18n-aria="nav.langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-label="Svenska">sv</button>
+      <button type="button" data-lang="en" lang="en" aria-label="English">en</button>
+      <button type="button" data-lang="es" lang="es" aria-label="Español">es</button>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n="nav.menu">meny</button>
+    <nav id="site-nav" class="site-nav" aria-label="Huvudmeny" data-i18n-aria="nav.label">
+      <a href="index.html" aria-current="page" data-i18n="nav.start">start</a>
+      <a href="klimat.html" class="area-klimat" data-i18n="nav.klimat">klimat</a>
+      <a href="mat.html" class="area-mat" data-i18n="nav.mat">mat</a>
+      <a href="transport.html" class="area-transport" data-i18n="nav.transport">transport</a>
+      <a href="halsa.html" class="area-halsa" data-i18n="nav.halsa">hälsa och miljö</a>
+      <a href="spel.html" class="nav-play" data-i18n="nav.spel">Spela</a>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- Toppen: centrerad rubrik med svepande dekorlinjer bakom -->
+    <section class="hero" aria-labelledby="hero-title">
+      <!-- Dekorlinjer (rent utseende, ignoreras av skärmläsare) -->
+      <svg class="hero-lines" viewBox="0 0 1440 640" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 330 C 420 330, 640 420, 720 640"/>
+        <path class="hero-spark" pathLength="100" d="M0 330 C 420 330, 640 420, 720 640"/>
+        <path d="M1440 330 C 1020 330, 800 420, 720 640"/>
+        <path d="M0 470 C 360 470, 560 520, 640 640"/>
+        <path d="M1440 470 C 1080 470, 880 520, 800 640"/>
+      </svg>
+      <h1 id="hero-title" data-i18n="index.h1"><span class="serif accent">Hur hållbart</span> är det <span class="serif">egentligen</span><span class="accent">?</span></h1>
+      <p class="lead" data-i18n="index.lead">Gissa, rangordna och jämför med riktig statistik från WHO, FN och forskningen. Varje svar blir ett diagram du kan leka vidare med.</p>
+      <a class="btn btn-primary" href="spel.html"><span data-i18n="btn.play">Börja spela</span> <span class="btn-mark" aria-hidden="true"></span></a>
+    </section>
+
+    <!-- Rapportpanelen: områdena, nyckeltal och en provgissning -->
+    <section class="board-wrap" aria-labelledby="board-title">
+      <div class="board">
+        <div class="board-grid">
+
+          <!-- Vänster: rubrik och länkar till de fyra områdena -->
+          <div class="board-side">
+            <h2 class="board-title" id="board-title" data-i18n="board.title"><span class="serif">Världen</span>i siffror</h2>
+            <p data-i18n="board.text">Kursen bygger på statistik från WHO, UNICEF, Global Carbon Project och Our World in Data.</p>
+            <p class="board-label" data-i18n="board.areas">Fyra områden</p>
+            <ul class="board-list">
+              <li class="area-klimat"><a href="klimat.html"><span data-i18n="area.klimat">Klimat</span></a></li>
+              <li class="area-mat"><a href="mat.html"><span data-i18n="area.mat">Mat</span></a></li>
+              <li class="area-transport"><a href="transport.html"><span data-i18n="area.transport">Transport</span></a></li>
+              <li class="area-halsa"><a href="halsa.html"><span data-i18n="area.halsa">Hälsa och miljö</span></a></li>
+            </ul>
+          </div>
+
+          <!-- Höger: tre nyckeltal och gissningskortet -->
+          <div class="board-main">
+            <div class="kpi area-klimat">
+              <p class="kpi-label" data-i18n="area.klimat">Klimat</p>
+              <p class="kpi-number" data-i18n="kpi.1.num">4,7 ton</p>
+              <p class="kpi-sub" data-i18n="kpi.1.sub">CO₂ per person och år i världen<span>Sverige: 3,6 ton</span></p>
+            </div>
+            <div class="kpi area-mat">
+              <p class="kpi-label" data-i18n="area.mat">Mat</p>
+              <p class="kpi-number is-plain" data-i18n="kpi.2.num">26 %</p>
+              <p class="kpi-sub" data-i18n="kpi.2.sub">av världens växthusgasutsläpp<span>Nötkött: 99 kg CO₂e per kilo</span></p>
+            </div>
+            <div class="kpi area-halsa">
+              <p class="kpi-label" data-i18n="area.halsa">Hälsa och miljö</p>
+              <p class="kpi-number" data-i18n="kpi.3.num">99 %</p>
+              <p class="kpi-sub" data-i18n="kpi.3.sub">andas luft över WHO:s riktvärden<span>2,1 miljarder saknar rent vatten</span></p>
+            </div>
+
+            <!-- Gissningskortet. Logiken finns i js/main.js (setupTeaser). -->
+            <div class="board-chart area-klimat" id="teaser">
+              <div class="board-chart-head">
+                <p class="teaser-q" data-i18n="teaser.q">Hur många ton koldioxid släppte en genomsnittlig svensk ut år 2024?</p>
+                <p class="teaser-note" data-i18n="teaser.note">Världssnittet 2024 var <strong>4,7 ton</strong></p>
+              </div>
+              <div class="teaser-body">
+                <div>
+                  <div class="field">
+                    <label for="teaser-range" class="visually-hidden" data-i18n="teaser.label">Din gissning i ton</label>
+                    <output for="teaser-range" class="guess-out">7,5 ton</output>
+                    <input type="range" id="teaser-range" min="0" max="15" step="0.1" value="7.5">
+                    <div class="estimate-scale"><span>0</span><span>15</span></div>
+                  </div>
+                  <div class="game-actions">
+                    <button type="button" class="btn btn-primary" data-i18n="teaser.show">Visa svaret</button>
+                  </div>
+                </div>
+                <div>
+                  <p class="teaser-empty" data-i18n="teaser.empty">Dra i reglaget och visa svaret. Här jämförs din gissning med verkligheten.</p>
+                  <div class="teaser-result" tabindex="-1" aria-live="polite" hidden></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Världen i rörelse: rörligt bubbeldiagram i Hans Roslings anda (js/bubbles.js) -->
+    <section class="section motion-section" aria-labelledby="motion-title">
+      <div class="motion-head">
+        <h2 id="motion-title" data-i18n="motion.title"><span class="accent">Världen</span> i rörelse</h2>
+        <p data-i18n="motion.text">Varje bubbla är ett land. Ju längre till höger, desto rikare. Ju högre upp, desto mer koldioxid per person. Tryck på play och se 32 år passera, eller dra i tidsreglaget. Inspirerat av Hans Rosling och Gapminder.</p>
+      </div>
+      <div class="motion-chart" data-bubbles="SWE,CHN,USA,IND"></div>
+    </section>
+
+    <!-- Vad är hållbar utveckling? -->
+    <section class="section" id="vad" aria-labelledby="vad-title">
+      <div class="split">
+        <div>
+          <h2 id="vad-title" data-i18n="what.title">Vad är hållbar utveckling?</h2>
+          <p data-i18n="what.p1">Hållbar utveckling betyder att vi ska kunna leva bra i dag utan att förstöra möjligheterna för människor som lever efter oss. Begreppet blev känt 1987 genom FN-rapporten <em>Vår gemensamma framtid</em>, ofta kallad Brundtlandrapporten.</p>
+          <p data-i18n="what.p2">Hållbarhet brukar delas in i tre delar som hänger ihop:</p>
+          <div class="dims">
+            <p class="dim" data-i18n="what.d1"><strong>Ekologisk</strong>Naturen: klimatet, luften, vattnet och den biologiska mångfalden.</p>
+            <p class="dim" data-i18n="what.d2"><strong>Social</strong>Människor: hälsa, jämlikhet och att alla får sina grundbehov uppfyllda.</p>
+            <p class="dim" data-i18n="what.d3"><strong>Ekonomisk</strong>En ekonomi som fungerar på lång sikt utan att slita ut människor eller natur.</p>
+          </div>
+          <p data-i18n="what.p3">År 2015 enades FN:s medlemsländer om <strong>Agenda 2030</strong> med 17 globala mål, bland annat att stoppa klimatförändringarna, ge alla tillgång till rent vatten och minska fattigdomen. Målen ska vara nådda år 2030.</p>
+        </div>
+        <figure>
+          <img src="img/dimensioner.svg" alt="Tre överlappande cirklar: ekologisk, social och ekonomisk hållbarhet. I mitten, där alla tre möts, står hållbar utveckling." data-i18n-alt="what.img" width="400" height="380">
+          <figcaption data-i18n="what.cap">Hållbar utveckling uppstår där alla tre delar fungerar samtidigt.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Så fungerar spelet -->
+    <section class="section" aria-labelledby="spel-title">
+      <h2 id="spel-title" data-i18n="how.title">Så spelar du</h2>
+      <ol class="steps">
+        <li>
+          <h3 data-i18n="how.1.t">Gissa</h3>
+          <p data-i18n="how.1.p">Rangordna länder, livsmedel och färdsätt, gissa siffror med ett reglage eller välj rätt svar.</p>
+        </li>
+        <li>
+          <h3 data-i18n="how.2.t">Jämför</h3>
+          <p data-i18n="how.2.p">Se direkt i ett diagram hur nära du var. Ju närmare, desto fler poäng, upp till 100 per fråga.</p>
+        </li>
+        <li>
+          <h3 data-i18n="how.3.t">Utforska</h3>
+          <p data-i18n="how.3.p">Efter varje svar kan du ändra värden själv och se vad som händer, till exempel hur långt du reser.</p>
+        </li>
+      </ol>
+      <div class="center-actions">
+        <a class="btn btn-primary" href="spel.html"><span data-i18n="btn.play">Börja spela</span> <span class="btn-mark" aria-hidden="true"></span></a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sidfot -->
+  <footer class="site-footer">
+    <p data-i18n="foot.1">Hållbart läge är en prototyp för en webbkurs om hållbar utveckling, framtagen för InfoHållbar AB på uppdrag av Yttersjö kommun.</p>
+    <p data-i18n="foot.2">Statistiken kommer från WHO, UNICEF, Global Carbon Project och forskning sammanställd av Our World in Data. Källor anges under varje diagram.</p>
+  </footer>
+
+  <!-- Skripten laddas i den här ordningen eftersom de bygger på varandra:
+       i18n.js (språkmotor) -> lang/*.js (texter) -> data.js (statistik)
+       -> charts.js (diagram) -> explore.js (verktyg) -> sidans eget skript -->
+  <script src="js/leaves.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/lang/sv.js"></script>
+  <script src="js/lang/en.js"></script>
+  <script src="js/lang/es.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/explore.js"></script>
+  <!-- Det rörliga bubbeldiagrammet: data för 1990–2022 och själva diagrammet -->
+  <script src="js/data-tid.js"></script>
+  <script src="js/bubbles.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

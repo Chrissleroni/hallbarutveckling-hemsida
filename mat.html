@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="meta.mat.title">Mat – Hållbart läge</title>
+  <meta name="description" content="Om matens klimatavtryck: vilka livsmedel orsakar mest utsläpp och vad du kan göra." data-i18n-content="meta.mat.desc">
+  <!-- Typsnitt: Instrument Serif (rubriker) och Instrument Sans (brödtext).
+       Utan internet används reservtypsnitten i style.css, sidan fungerar ändå. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1">
+  <!-- Gemensam stilmall för alla sidor -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="area-mat">
+  <a class="skip-link" href="#main" data-i18n="nav.skip">Hoppa till innehållet</a>
+
+  <!-- Sidhuvud med logotyp, språkväljare och meny. Samma på alla sidor. -->
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      hållbart läge
+    </a>
+    <!-- Språkväljare. Knapparna kopplas i js/i18n.js (I18N.apply). -->
+    <div class="lang-switch" role="group" aria-label="Välj språk" data-i18n-aria="nav.langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-label="Svenska">sv</button>
+      <button type="button" data-lang="en" lang="en" aria-label="English">en</button>
+      <button type="button" data-lang="es" lang="es" aria-label="Español">es</button>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n="nav.menu">meny</button>
+    <nav id="site-nav" class="site-nav" aria-label="Huvudmeny" data-i18n-aria="nav.label">
+      <a href="index.html" data-i18n="nav.start">start</a>
+      <a href="klimat.html" class="area-klimat" data-i18n="nav.klimat">klimat</a>
+      <a href="mat.html" class="area-mat" aria-current="page" data-i18n="nav.mat">mat</a>
+      <a href="transport.html" class="area-transport" data-i18n="nav.transport">transport</a>
+      <a href="halsa.html" class="area-halsa" data-i18n="nav.halsa">hälsa och miljö</a>
+      <a href="spel.html" class="nav-play" data-i18n="nav.spel">Spela</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <header class="area-hero">
+      <div class="area-hero-inner">
+        <div>
+          <p class="eyebrow-dot" data-i18n="area.n2">Område 2 av 4</p>
+          <h1 data-i18n="mat.h1"><span class="serif">Mat.</span> Det som hamnar på tallriken</h1>
+          <p class="lead" data-i18n="mat.lead">Ungefär en fjärdedel av världens växthusgasutsläpp kommer från maten. Vad du äter spelar mycket större roll än var maten kommer ifrån.</p>
+        </div>
+        <div class="area-hero-img"><img src="img/mat.svg" alt="En tallrik med kniv och gaffel, ett grönt blad, ärtor och en ostbit." data-i18n-alt="mat.img" width="320" height="260"></div>
+      </div>
+    </header>
+
+    <article class="prose">
+      <div class="fact">
+        <span class="fact-number" data-i18n="mat.fact.num">26 %</span>
+        <p data-i18n="mat.fact.text">av världens växthusgasutsläpp kommer från produktionen av mat: djurhållning, odling, skövling av skog för ny jordbruksmark samt transporter och förpackningar.</p>
+      </div>
+      <h2 data-i18n="mat.h2a">Varför skiljer det så mycket?</h2>
+      <p data-i18n="mat.p1">Den största skillnaden går mellan animaliska och vegetabiliska livsmedel. Kor, får och getter är idisslare. När de smälter maten bildas metan, en växthusgas som värmer jorden närmare 30 gånger mer än koldioxid sett över hundra år. Djuren behöver också mycket foder och mark, och ibland huggs skog ned för att ge plats åt betesmark och fodergrödor.</p>
+      <p data-i18n="mat.p2">Transporter är en liten del av de flesta livsmedels utsläpp. Det betyder att <strong>vad</strong> du äter oftast är viktigare än om det är närproducerat.</p>
+
+      <!-- Diagram med växlingsknapp: per kilo eller per 100 g protein (Explore.foodToggle) -->
+      <div class="figure">
+        <p class="figure-title" data-i18n="mat.fig.title">Utsläpp från olika livsmedel</p>
+        <p class="figure-sub" data-i18n="mat.fig.sub">Kilo koldioxidekvivalenter (kg CO₂e), globalt genomsnitt från jord till butik. Ärtorna är markerade som det bästa alternativet.</p>
+        <div data-explore="foodToggle"></div>
+      </div>
+      <p data-i18n="mat.p3">Siffrorna är globala genomsnitt och varierar mellan gårdar och länder. Nötkött från mjölkkor ligger till exempel lägre, runt 33 kilo per kilo kött. Men även det bästa nötköttet släpper ut mycket mer än de flesta vegetabiliska proteinkällor.</p>
+      <h2 data-i18n="mat.h2b">Matsvinn</h2>
+      <p data-i18n="mat.p4">Ungefär en fjärdedel av matens utsläpp kommer från mat som aldrig äts upp: den förstörs på vägen eller slängs i butiker och hem. All mat som slängs har ändå orsakat utsläpp när den producerades.</p>
+      <!-- Interaktivt verktyg, byggs av Explore.mealSwap i js/explore.js -->
+      <section class="explore" aria-labelledby="explore-mat">
+        <h2 class="explore-heading" id="explore-mat" data-i18n="explore.heading">Lek med datan</h2>
+        <div data-explore="mealSwap"></div>
+      </section>
+      <h2 data-i18n="tips.title">Vad kan du göra?</h2>
+      <ul>
+        <li data-i18n="mat.tip.0">Byt ut en del rött kött mot kyckling, ägg eller, ännu bättre, baljväxter som bönor, linser och ärtor.</li>
+        <li data-i18n="mat.tip.1">Planera inköpen och ät upp det du köper, så minskar svinnet.</li>
+        <li data-i18n="mat.tip.2">Lukta och smaka innan du slänger. Bäst före betyder inte dålig efter.</li>
+        <li data-i18n="mat.tip.3">Se choklad och kaffe som njutning snarare än vardag. Båda har stora utsläpp per kilo.</li>
+      </ul>
+      <!-- Uppmaning: testa dig på just det här området i spelet -->
+      <div class="cta-band">
+        <p data-i18n="cta.mat">Vet du vilket livsmedel som släpper ut mest?</p>
+        <a class="btn" href="spel.html#mat"><span data-i18n="cta.mat.btn">Testa dig på mat</span> <span class="btn-mark" aria-hidden="true"></span></a>
+      </div>
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title" data-i18n="src.title">Källor</h2>
+        <ul>
+          <li><a href="https://ourworldindata.org/grapher/ghg-per-kg-poore" target="_blank" rel="noopener" data-i18n="src.food">Poore & Nemecek (2018), via Our World in Data: utsläpp per kilo livsmedel</a></li>
+          <li><a href="https://ourworldindata.org/food-ghg-emissions" target="_blank" rel="noopener" data-i18n="src.foodshare">Our World in Data: matens andel av världens utsläpp</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+
+  <!-- Sidfot -->
+  <footer class="site-footer">
+    <p data-i18n="foot.1">Hållbart läge är en prototyp för en webbkurs om hållbar utveckling, framtagen för InfoHållbar AB på uppdrag av Yttersjö kommun.</p>
+    <p data-i18n="foot.2">Statistiken kommer från WHO, UNICEF, Global Carbon Project och forskning sammanställd av Our World in Data. Källor anges under varje diagram.</p>
+  </footer>
+
+  <!-- Skripten laddas i den här ordningen eftersom de bygger på varandra:
+       i18n.js (språkmotor) -> lang/*.js (texter) -> data.js (statistik)
+       -> charts.js (diagram) -> explore.js (verktyg) -> sidans eget skript -->
+  <script src="js/leaves.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/lang/sv.js"></script>
+  <script src="js/lang/en.js"></script>
+  <script src="js/lang/es.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/explore.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

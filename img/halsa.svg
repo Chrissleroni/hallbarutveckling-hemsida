@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" role="img" aria-labelledby="t">
+  <!-- Illustration för sidan om hälsa och miljö: en vattendroppe och vindlinjer som står för ren luft.
+       Egen illustration för prototypen. -->
+  <title id="t">En vattendroppe och svepande vindlinjer</title>
+  <!-- Vind -->
+  <g fill="none" stroke="#C9A2D0" stroke-width="8" stroke-linecap="round">
+    <path d="M20 70h150c20 0 30-14 30-26s-12-22-26-20"/>
+    <path d="M20 110h220c22 0 34 16 32 30s-16 22-30 18"/>
+    <path d="M40 150h70"/>
+  </g>
+  <!-- Vattendroppe -->
+  <path d="M110 120c26 34 44 58 44 82 0 26-20 44-44 44s-44-18-44-44c0-24 18-48 44-82z" fill="#7FB6C4" stroke="#2C2521" stroke-width="5"/>
+  <path d="M90 200c0 14 8 24 20 28" fill="none" stroke="#EFE3D6" stroke-width="6" stroke-linecap="round"/>
+  <!-- Litet blad -->
+  <path d="M230 230c0-30 22-48 52-46-2 30-22 48-52 46z" fill="#A5C27E"/>
+</svg>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="meta.spel.title">Spela – Hållbart läge</title>
+  <meta name="description" content="Testa dina kunskaper om hållbar utveckling: rangordna, gissa och jämför med riktig statistik." data-i18n-content="meta.spel.desc">
+  <!-- Typsnitt: Instrument Serif (rubriker) och Instrument Sans (brödtext).
+       Utan internet används reservtypsnitten i style.css, sidan fungerar ändå. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1">
+  <!-- Gemensam stilmall för alla sidor -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="">
+  <a class="skip-link" href="#main" data-i18n="nav.skip">Hoppa till innehållet</a>
+
+  <!-- Sidhuvud med logotyp, språkväljare och meny. Samma på alla sidor. -->
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      hållbart läge
+    </a>
+    <!-- Språkväljare. Knapparna kopplas i js/i18n.js (I18N.apply). -->
+    <div class="lang-switch" role="group" aria-label="Välj språk" data-i18n-aria="nav.langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-label="Svenska">sv</button>
+      <button type="button" data-lang="en" lang="en" aria-label="English">en</button>
+      <button type="button" data-lang="es" lang="es" aria-label="Español">es</button>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n="nav.menu">meny</button>
+    <nav id="site-nav" class="site-nav" aria-label="Huvudmeny" data-i18n-aria="nav.label">
+      <a href="index.html" data-i18n="nav.start">start</a>
+      <a href="klimat.html" class="area-klimat" data-i18n="nav.klimat">klimat</a>
+      <a href="mat.html" class="area-mat" data-i18n="nav.mat">mat</a>
+      <a href="transport.html" class="area-transport" data-i18n="nav.transport">transport</a>
+      <a href="halsa.html" class="area-halsa" data-i18n="nav.halsa">hälsa och miljö</a>
+      <a href="spel.html" class="nav-play" aria-current="page" data-i18n="nav.spel">Spela</a>
+    </nav>
+  </header>
+
+  <main id="main" class="game-wrap">
+    <!-- Hela spelet ritas här av js/game.js. Texten nedan syns bara om JavaScript är avstängt. -->
+    <div id="game">
+      <p data-i18n="game.nojs">Spelet behöver JavaScript. Slå på JavaScript i din webbläsare för att spela.</p>
+    </div>
+  </main>
+
+  <!-- Sidfot -->
+  <footer class="site-footer">
+    <p data-i18n="foot.1">Hållbart läge är en prototyp för en webbkurs om hållbar utveckling, framtagen för InfoHållbar AB på uppdrag av Yttersjö kommun.</p>
+    <p data-i18n="foot.2">Statistiken kommer från WHO, UNICEF, Global Carbon Project och forskning sammanställd av Our World in Data. Källor anges under varje diagram.</p>
+  </footer>
+
+  <!-- Skripten laddas i den här ordningen eftersom de bygger på varandra:
+       i18n.js (språkmotor) -> lang/*.js (texter) -> data.js (statistik)
+       -> charts.js (diagram) -> explore.js (verktyg) -> sidans eget skript -->
+  <script src="js/leaves.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/lang/sv.js"></script>
+  <script src="js/lang/en.js"></script>
+  <script src="js/lang/es.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/explore.js"></script>
+  <!-- Det rörliga bubbeldiagrammet: data för 1990–2022 och själva diagrammet -->
+  <script src="js/data-tid.js"></script>
+  <script src="js/bubbles.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

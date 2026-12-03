@@ -3,32 +3,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="meta.index.title">Hållbart läge – en interaktiv kurs om hållbar utveckling</title>
-  <meta name="description" content="Lär dig om hållbar utveckling genom att gissa, rangordna och jämföra riktig statistik från WHO, FN och forskningen." data-i18n-content="meta.index.desc">
-  <!-- Typsnitt: Instrument Serif (rubriker) och Instrument Sans (brödtext).
-       Utan internet används reservtypsnitten i style.css, sidan fungerar ändå. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1">
-  <!-- Gemensam stilmall för alla sidor -->
+  <title data-i18n="meta.index.title">Hållbart läge – en kurs om hållbar utveckling</title>
+  <meta name="description" content="Lär dig om hållbar utveckling inom kost, energi, transport och social hållbarhet, och testa dig i en quiz." data-i18n-content="meta.index.desc">
+  <!-- Gemensam stilmall för alla sidor. Typsnittet är Times New Roman, som
+       finns på alla datorer, så inget behöver laddas ned. -->
   <link rel="stylesheet" href="css/style.css">
-  <!-- Döljer sidan tills lövintrot har startat, så att den inte blinkar förbi.
-       Samma villkor som i js/leaves.js. Om något går fel visas sidan ändå
-       efter 3 sekunder (se html.intro-pending i style.css). -->
-  <script>
-    try {
-      if (/[?&]intro\b/.test(location.search) ||
-          (!sessionStorage.getItem("hallbartlage-intro") &&
-           !matchMedia("(prefers-reduced-motion: reduce)").matches)) {
-        document.documentElement.classList.add("intro-pending");
-      }
-    } catch (e) {}
-  </script>
+  <!-- Utan JavaScript visas inget lövintro -->
+  <noscript><style>.bush { display: none; }</style></noscript>
 </head>
 <body class="">
+  <!-- LÖVINTRO: en buske som täcker skärmen och viker undan (animationen finns i js/leaves.js).
+       Skriptet direkt efter bestämmer genast om introt ska visas:
+       ja när man öppnar eller laddar om startsidan, nej när man kommer hit
+       via en länk på webbplatsen, eller om "minska rörelse" är påslaget.
+       ?intro i adressen visar det alltid. -->
+  <div class="bush" id="bush" aria-hidden="true">
+    <div class="bush-glow"></div>
+    <img class="bush-leaf" src="img/leaves/ormbunke.svg" alt="" style="left:8.9%;top:1.5%;--h:40;--rot:71;--dx:-110vw;--dy:-21vh;--rot2:189;--delay:0.42s">
+    <img class="bush-leaf" src="img/leaves/banan.svg" alt="" style="left:6.1%;top:1.5%;--h:40;--rot:308;--dx:-87vw;--dy:-30vh;--rot2:242;--delay:0.50s">
+    <img class="bush-leaf" src="img/leaves/ormbunke.svg" alt="" style="left:20.4%;top:9.1%;--h:53;--rot:3;--dx:-104vw;--dy:-27vh;--rot2:126;--delay:0.37s">
+    <img class="bush-leaf" src="img/leaves/ormbunke.svg" alt="" style="left:31.3%;top:18.2%;--h:36;--rot:194;--dx:-75vw;--dy:-10vh;--rot2:219;--delay:0.27s">
+    <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:29.8%;top:9.3%;--h:57;--rot:193;--dx:-75vw;--dy:-24vh;--rot2:231;--delay:0.37s">
+    <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:54.7%;top:11.4%;--h:35;--rot:116;--dx:90vw;--dy:-11vh;--rot2:209;--delay:0.35s">
+    <img class="bush-leaf" src="img/leaves/ormbunke.svg" alt="" style="left:62.7%;top:9.2%;--h:38;--rot:181;--dx:75vw;--dy:-25vh;--rot2:439;--delay:0.35s">
+    <img class="bush-leaf" src="img/leaves/banan.svg" alt="" style="left:65.7%;top:4.1%;--h:38;--rot:194;--dx:79vw;--dy:-15vh;--rot2:442;--delay:0.38s">
+    <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:80.9%;top:16.2%;--h:39;--rot:16;--dx:107vw;--dy:-19vh;--rot2:123;--delay:0.32s">
+    <img class="bush-leaf" src="img/leaves/ormbunke.svg" alt="" style="left:98.6%;top:16.8%;--h:39;--rot:255;--dx:103vw;--dy:-9vh;--rot2:324;--delay:0.40s">
+    <img class="bush-leaf" src="img/leaves/hjarta.svg" alt="" style="left:88.2%;top:14.4%;--h:40;--rot:299;--dx:98vw;--dy:-16vh;--rot2:275;--delay:0.36s">
+    <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:13.5%;top:30.2%;--h:52;--rot:56;--dx:-87vw;--dy:-16vh;--rot2:258;--delay:0.32s">
+    <img class="bush-leaf" src="img/leaves/eukalyptus.svg" alt="" style="left:15.8%;top:27.9%;--h:47;--rot:283;--dx:-111vw;--dy:-20vh;--rot2:-32;--delay:0.34s">
+    <img class="bush-leaf" src="img/leaves/ormbunke.svg" alt="" style="left:21.9%;top:25.8%;--h:37;--rot:222;--dx:-82vw;--dy:-21vh;--rot2:44;--delay:0.35s">
+    <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:39.1%;top:30.1%;--h:55;--rot:152;--dx:-96vw;--dy:-10vh;--rot2:11;--delay:0.16s">
+    <img class="bush-leaf" src="img/leaves/hjarta.svg" alt="" style="left:53.4%;top:30.7%;--h:56;--rot:306;--dx:73vw;--dy:-18vh;--rot2:275;--delay:0.23s">
+    <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:54.3%;top:26.5%;--h:40;--rot:290;--dx:96vw;--dy:-19vh;--rot2:338;--delay:0.25s">
+    <img class="bush-leaf" src="img/leaves/banan.svg" alt="" style="left:70.4%;top:30.6%;--h:37;--rot:243;--dx:105vw;--dy:-16vh;--rot2:360;--delay:0.29s">
+    <img class="bush-leaf" src="img/leaves/hjarta.svg" alt="" style="left:77.6%;top:24.8%;--h:52;--rot:353;--dx:84vw;--dy:-16vh;--rot2:433;--delay:0.32s">
+    <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:77.8%;top:30.3%;--h:40;--rot:32;--dx:88vw;--dy:-8vh;--rot2:207;--delay:0.29s">
+    <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:86.5%;top:33.7%;--h:39;--rot:16;--dx:112vw;--dy:-16vh;--rot2:211;--delay:0.29s">
+    <img class="bush-leaf" src="img/leaves/hjarta.svg" alt="" style="left:7.0%;top:50.7%;--h:48;--rot:124;--dx:-113vw;--dy:6vh;--rot2:7;--delay:0.29s">
+    <img class="bush-leaf" src="img/leaves/eukalyptus.svg" alt="" style="left:9.2%;top:47.4%;--h:45;--rot:27;--dx:-108vw;--dy:7vh;--rot2:-40;--delay:0.27s">
+    <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:24.4%;top:55.4%;--h:40;--rot:97;--dx:-94vw;--dy:-4vh;--rot2:3;--delay:0.20s">
+    <img class="bush-leaf" src="img/leaves/eukalyptus.svg" alt="" style="left:32.5%;top:57.6%;--h:53;--rot:281;--dx:-74vw;--dy:7vh;--rot2:186;--delay:0.22s">
+    <img class="bush-leaf" src="img/leaves/banan.svg" alt="" style="left:41.7%;top:57.7%;--h:38;--rot:248;--dx:-82vw;--dy:10vh;--rot2:-60;--delay:0.09s">
+    <img class="bush-leaf" src="img/leaves/eukalyptus.svg" alt="" style="left:43.6%;top:48.0%;--h:41;--rot:356;--dx:-97vw;--dy:8vh;--rot2:194;--delay:0.12s">
+    <img class="bush-leaf" src="img/leaves/banan.svg" alt="" style="left:64.1%;top:44.4%;--h:57;--rot:296;--dx:94vw;--dy:-11vh;--rot2:250;--delay:0.10s">
+    <img class="bush-leaf" src="img/leaves/hjarta.svg" alt="" style="left:65.4%;top:50.1%;--h:38;--rot:260;--dx:72vw;--dy:-6vh;--rot2:394;--delay:0.11s">
+    <img class="bush-leaf" src="img/leaves/hjarta.svg" alt="" style="left:83.2%;top:48.3%;--h:40;--rot:304;--dx:81vw;--dy:-8vh;--rot2:426;--delay:0.28s">
+    <img class="bush-leaf" src="img/leaves/banan.svg" alt="" style="left:93.2%;top:57.8%;--h:50;--rot:160;--dx:94vw;--dy:2vh;--rot2:433;--delay:0.36s">
+    <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:92.3%;top:57.7%;--h:34;--rot:318;--dx:120vw;--dy:13vh;--rot2:127;--delay:0.34s">
+    <img class="bush-leaf" src="img/leaves/ormbunke.svg" alt="" style="left:7.2%;top:63.4%;--h:55;--rot:125;--dx:-99vw;--dy:1vh;--rot2:188;--delay:0.37s">
+    <img class="bush-leaf" src="img/leaves/hjarta.svg" alt="" style="left:22.9%;top:78.8%;--h:34;--rot:283;--dx:-87vw;--dy:17vh;--rot2:-22;--delay:0.29s">
+    <img class="bush-leaf" src="img/leaves/banan.svg" alt="" style="left:26.4%;top:74.4%;--h:41;--rot:309;--dx:-82vw;--dy:9vh;--rot2:261;--delay:0.29s">
+    <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:32.7%;top:69.8%;--h:36;--rot:216;--dx:-99vw;--dy:2vh;--rot2:80;--delay:0.26s">
+    <img class="bush-leaf" src="img/leaves/eukalyptus.svg" alt="" style="left:51.8%;top:65.7%;--h:47;--rot:218;--dx:81vw;--dy:1vh;--rot2:443;--delay:0.21s">
+    <img class="bush-leaf" src="img/leaves/hjarta.svg" alt="" style="left:50.6%;top:76.0%;--h:47;--rot:220;--dx:65vw;--dy:10vh;--rot2:110;--delay:0.28s">
+    <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:60.6%;top:65.5%;--h:42;--rot:286;--dx:97vw;--dy:6vh;--rot2:407;--delay:0.21s">
+    <img class="bush-leaf" src="img/leaves/banan.svg" alt="" style="left:84.0%;top:65.3%;--h:57;--rot:90;--dx:111vw;--dy:-1vh;--rot2:260;--delay:0.33s">
+    <img class="bush-leaf" src="img/leaves/banan.svg" alt="" style="left:77.4%;top:73.1%;--h:40;--rot:359;--dx:80vw;--dy:18vh;--rot2:330;--delay:0.26s">
+    <img class="bush-leaf" src="img/leaves/ormbunke.svg" alt="" style="left:96.9%;top:69.3%;--h:54;--rot:116;--dx:96vw;--dy:13vh;--rot2:294;--delay:0.37s">
+    <img class="bush-leaf" src="img/leaves/ormbunke.svg" alt="" style="left:11.8%;top:98.4%;--h:42;--rot:260;--dx:-97vw;--dy:33vh;--rot2:184;--delay:0.44s">
+    <img class="bush-leaf" src="img/leaves/ormbunke.svg" alt="" style="left:1.1%;top:96.8%;--h:38;--rot:135;--dx:-91vw;--dy:25vh;--rot2:86;--delay:0.52s">
+    <img class="bush-leaf" src="img/leaves/hjarta.svg" alt="" style="left:19.0%;top:91.9%;--h:37;--rot:295;--dx:-85vw;--dy:13vh;--rot2:133;--delay:0.34s">
+    <img class="bush-leaf" src="img/leaves/banan.svg" alt="" style="left:41.2%;top:90.7%;--h:43;--rot:35;--dx:-98vw;--dy:28vh;--rot2:229;--delay:0.31s">
+    <img class="bush-leaf" src="img/leaves/ormbunke.svg" alt="" style="left:40.2%;top:94.0%;--h:46;--rot:341;--dx:-80vw;--dy:20vh;--rot2:61;--delay:0.36s">
+    <img class="bush-leaf" src="img/leaves/eukalyptus.svg" alt="" style="left:46.0%;top:93.0%;--h:50;--rot:89;--dx:-84vw;--dy:18vh;--rot2:190;--delay:0.38s">
+    <img class="bush-leaf" src="img/leaves/hjarta.svg" alt="" style="left:61.8%;top:84.8%;--h:49;--rot:164;--dx:83vw;--dy:16vh;--rot2:199;--delay:0.30s">
+    <img class="bush-leaf" src="img/leaves/banan.svg" alt="" style="left:68.1%;top:98.3%;--h:50;--rot:145;--dx:89vw;--dy:27vh;--rot2:261;--delay:0.34s">
+    <img class="bush-leaf" src="img/leaves/ormbunke.svg" alt="" style="left:84.4%;top:85.2%;--h:39;--rot:101;--dx:86vw;--dy:9vh;--rot2:333;--delay:0.39s">
+    <img class="bush-leaf" src="img/leaves/hjarta.svg" alt="" style="left:96.3%;top:89.2%;--h:39;--rot:356;--dx:101vw;--dy:18vh;--rot2:165;--delay:0.47s">
+    <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:86.5%;top:94.5%;--h:53;--rot:112;--dx:88vw;--dy:31vh;--rot2:355;--delay:0.43s">
   <a class="skip-link" href="#main" data-i18n="nav.skip">Hoppa till innehållet</a>
 
-  <!-- Sidhuvud med logotyp, språkväljare och meny. Samma på alla sidor. -->
+  <!-- Sidhuvud med logotyp, språkväljare och meny. Samma på alla sidor.
+       Logotypen länkar till startsidan. Alla knappar har text. -->
   <header class="site-header">
     <a class="brand" href="index.html">
       <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
@@ -40,22 +87,21 @@
       <button type="button" data-lang="en" lang="en" aria-label="English">en</button>
       <button type="button" data-lang="es" lang="es" aria-label="Español">es</button>
     </div>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n="nav.menu">meny</button>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n="nav.menu">Meny</button>
     <nav id="site-nav" class="site-nav" aria-label="Huvudmeny" data-i18n-aria="nav.label">
-      <a href="index.html" aria-current="page" data-i18n="nav.start">start</a>
-      <a href="klimat.html" class="area-klimat" data-i18n="nav.klimat">klimat</a>
-      <a href="mat.html" class="area-mat" data-i18n="nav.mat">mat</a>
-      <a href="transport.html" class="area-transport" data-i18n="nav.transport">transport</a>
-      <a href="halsa.html" class="area-halsa" data-i18n="nav.halsa">hälsa och miljö</a>
-      <a href="spel.html" class="nav-play" data-i18n="nav.spel">Spela</a>
+      <a href="index.html" aria-current="page" data-i18n="nav.start">Start</a>
+      <a href="kost.html" class="area-kost" data-i18n="nav.kost">Kost</a>
+      <a href="energi.html" class="area-energi" data-i18n="nav.energi">Energi</a>
+      <a href="transport.html" class="area-transport" data-i18n="nav.transport">Transport</a>
+      <a href="social.html" class="area-social" data-i18n="nav.social">Social</a>
+      <a href="spel.html" class="nav-play" data-i18n="nav.spel">Quiz</a>
     </nav>
   </header>
 
   <main id="main">
 
-    <!-- Toppen: centrerad rubrik med svepande dekorlinjer bakom -->
+    <!-- Toppen: rubrik, kort text och knappar till de fyra områdena och quizen -->
     <section class="hero" aria-labelledby="hero-title">
-      <!-- Dekorlinjer (rent utseende, ignoreras av skärmläsare) -->
       <svg class="hero-lines" viewBox="0 0 1440 640" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 330 C 420 330, 640 420, 720 640"/>
         <path class="hero-spark" pathLength="100" d="M0 330 C 420 330, 640 420, 720 640"/>
@@ -63,84 +109,67 @@
         <path d="M0 470 C 360 470, 560 520, 640 640"/>
         <path d="M1440 470 C 1080 470, 880 520, 800 640"/>
       </svg>
-      <h1 id="hero-title" data-i18n="index.h1"><span class="serif accent">Hur hållbart</span> är det <span class="serif">egentligen</span><span class="accent">?</span></h1>
-      <p class="lead" data-i18n="index.lead">Gissa, rangordna och jämför med riktig statistik från WHO, FN och forskningen. Varje svar blir ett diagram du kan leka vidare med.</p>
-      <a class="btn btn-primary" href="spel.html"><span data-i18n="btn.play">Börja spela</span> <span class="btn-mark" aria-hidden="true"></span></a>
+      <h1 id="hero-title" data-i18n="index.h1"><span class="accent">Hur hållbart</span> är det <em>egentligen</em><span class="accent">?</span></h1>
+      <p class="lead" data-i18n="index.lead">En kurs om hållbar utveckling i fyra delar. Läs, titta på diagrammen och testa dig själv i quizen.</p>
+      <div class="hero-buttons">
+        <a class="btn area-btn area-kost" href="kost.html" data-i18n="btn.kost">Kost</a>
+        <a class="btn area-btn area-energi" href="energi.html" data-i18n="btn.energi">Energi</a>
+        <a class="btn area-btn area-transport" href="transport.html" data-i18n="btn.transport">Transport</a>
+        <a class="btn area-btn area-social" href="social.html" data-i18n="btn.social">Social</a>
+        <a class="btn btn-primary" href="spel.html"><span data-i18n="btn.quiz">Gör quizen</span> <span class="btn-mark" aria-hidden="true"></span></a>
+      </div>
     </section>
 
-    <!-- Rapportpanelen: områdena, nyckeltal och en provgissning -->
+    <!-- Panelen: de fyra områdena med ett nyckeltal var, och SDG-index 2026 -->
     <section class="board-wrap" aria-labelledby="board-title">
       <div class="board">
         <div class="board-grid">
-
-          <!-- Vänster: rubrik och länkar till de fyra områdena -->
           <div class="board-side">
-            <h2 class="board-title" id="board-title" data-i18n="board.title"><span class="serif">Världen</span>i siffror</h2>
-            <p data-i18n="board.text">Kursen bygger på statistik från WHO, UNICEF, Global Carbon Project och Our World in Data.</p>
+            <h2 class="board-title" id="board-title" data-i18n="board.title"><em>Världen</em> i siffror</h2>
+            <p data-i18n="board.text">Ett nyckeltal från varje område. Klicka på ett område för att läsa mer.</p>
             <p class="board-label" data-i18n="board.areas">Fyra områden</p>
             <ul class="board-list">
-              <li class="area-klimat"><a href="klimat.html"><span data-i18n="area.klimat">Klimat</span></a></li>
-              <li class="area-mat"><a href="mat.html"><span data-i18n="area.mat">Mat</span></a></li>
+              <li class="area-kost"><a href="kost.html"><span data-i18n="area.kost">Kost</span></a></li>
+              <li class="area-energi"><a href="energi.html"><span data-i18n="area.energi">Energi</span></a></li>
               <li class="area-transport"><a href="transport.html"><span data-i18n="area.transport">Transport</span></a></li>
-              <li class="area-halsa"><a href="halsa.html"><span data-i18n="area.halsa">Hälsa och miljö</span></a></li>
+              <li class="area-social"><a href="social.html"><span data-i18n="area.social">Social</span></a></li>
             </ul>
           </div>
-
-          <!-- Höger: tre nyckeltal och gissningskortet -->
           <div class="board-main">
-            <div class="kpi area-klimat">
-              <p class="kpi-label" data-i18n="area.klimat">Klimat</p>
-              <p class="kpi-number" data-i18n="kpi.1.num">4,7 ton</p>
-              <p class="kpi-sub" data-i18n="kpi.1.sub">CO₂ per person och år i världen<span>Sverige: 3,6 ton</span></p>
+            <div class="kpi area-kost">
+              <p class="kpi-label" data-i18n="area.kost">Kost</p>
+              <p class="kpi-number" data-i18n="kpi.kost.num">10 %</p>
+              <p class="kpi-sub" data-i18n="kpi.kost.sub">av energin går vidare till nästa steg i näringskedjan<span>Därför kräver växtbaserad kost mindre mark</span></p>
             </div>
-            <div class="kpi area-mat">
-              <p class="kpi-label" data-i18n="area.mat">Mat</p>
-              <p class="kpi-number is-plain" data-i18n="kpi.2.num">26 %</p>
-              <p class="kpi-sub" data-i18n="kpi.2.sub">av världens växthusgasutsläpp<span>Nötkött: 99 kg CO₂e per kilo</span></p>
+            <div class="kpi area-energi">
+              <p class="kpi-label" data-i18n="area.energi">Energi</p>
+              <p class="kpi-number" data-i18n="kpi.energi.num">75 %</p>
+              <p class="kpi-sub" data-i18n="kpi.energi.sub">av världens växthusgasutsläpp kommer från energi<span>El och värme: 17 miljarder ton 2023</span></p>
             </div>
-            <div class="kpi area-halsa">
-              <p class="kpi-label" data-i18n="area.halsa">Hälsa och miljö</p>
-              <p class="kpi-number" data-i18n="kpi.3.num">99 %</p>
-              <p class="kpi-sub" data-i18n="kpi.3.sub">andas luft över WHO:s riktvärden<span>2,1 miljarder saknar rent vatten</span></p>
+            <div class="kpi area-transport">
+              <p class="kpi-label" data-i18n="area.transport">Transport</p>
+              <p class="kpi-number" data-i18n="kpi.transport.num">1/3</p>
+              <p class="kpi-sub" data-i18n="kpi.transport.sub">av Sveriges utsläpp kommer från transporter<span>Målet: −70 % till 2030</span></p>
+            </div>
+            <div class="kpi area-social">
+              <p class="kpi-label" data-i18n="area.social">Social</p>
+              <p class="kpi-number" data-i18n="kpi.social.num">84,9 %</p>
+              <p class="kpi-sub" data-i18n="kpi.social.sub">röstade i riksdagsvalet 2026<span>Något fler än 2022</span></p>
             </div>
 
-            <!-- Gissningskortet. Logiken finns i js/main.js (setupTeaser). -->
-            <div class="board-chart area-klimat" id="teaser">
-              <div class="board-chart-head">
-                <p class="teaser-q" data-i18n="teaser.q">Hur många ton koldioxid släppte en genomsnittlig svensk ut år 2024?</p>
-                <p class="teaser-note" data-i18n="teaser.note">Världssnittet 2024 var <strong>4,7 ton</strong></p>
+            <!-- SDG-index 2026: hur nära länderna är de 17 globala målen -->
+            <figure class="board-chart">
+              <p class="figure-title" data-i18n="sdg.title">Hur nära är länderna de globala målen?</p>
+              <p class="figure-sub" data-i18n="sdg.sub">SDG-index 2026 rangordnar 169 länder från 0 till 100 efter hur väl de når de 17 globala målen. Sverige är markerat.</p>
+              <div class="figure-pair">
+                <div><p class="figure-part" data-i18n="sdg.top">De tio bästa</p><div data-chart="sdgTop"></div></div>
+                <div><p class="figure-part" data-i18n="sdg.bottom">De tio sista</p><div data-chart="sdgBottom"></div></div>
               </div>
-              <div class="teaser-body">
-                <div>
-                  <div class="field">
-                    <label for="teaser-range" class="visually-hidden" data-i18n="teaser.label">Din gissning i ton</label>
-                    <output for="teaser-range" class="guess-out">7,5 ton</output>
-                    <input type="range" id="teaser-range" min="0" max="15" step="0.1" value="7.5">
-                    <div class="estimate-scale"><span>0</span><span>15</span></div>
-                  </div>
-                  <div class="game-actions">
-                    <button type="button" class="btn btn-primary" data-i18n="teaser.show">Visa svaret</button>
-                  </div>
-                </div>
-                <div>
-                  <p class="teaser-empty" data-i18n="teaser.empty">Dra i reglaget och visa svaret. Här jämförs din gissning med verkligheten.</p>
-                  <div class="teaser-result" tabindex="-1" aria-live="polite" hidden></div>
-                </div>
-              </div>
-            </div>
+              <p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://www.nationthailand.com/sustainability/net-zero/40068008" target="_blank" rel="noopener" data-i18n="src.sdr">SDSN: Sustainable Development Report 2026, SDG-index (via Nation Thailand, 29 juni 2026)</a></p>
+            </figure>
           </div>
         </div>
       </div>
-    </section>
-
-
-    <!-- Världen i rörelse: rörligt bubbeldiagram i Hans Roslings anda (js/bubbles.js) -->
-    <section class="section motion-section" aria-labelledby="motion-title">
-      <div class="motion-head">
-        <h2 id="motion-title" data-i18n="motion.title"><span class="accent">Världen</span> i rörelse</h2>
-        <p data-i18n="motion.text">Varje bubbla är ett land. Ju längre till höger, desto rikare. Ju högre upp, desto mer koldioxid per person. Tryck på play och se 32 år passera, eller dra i tidsreglaget. Inspirerat av Hans Rosling och Gapminder.</p>
-      </div>
-      <div class="motion-chart" data-bubbles="SWE,CHN,USA,IND"></div>
     </section>
 
     <!-- Vad är hållbar utveckling? -->
@@ -148,54 +177,93 @@
       <div class="split">
         <div>
           <h2 id="vad-title" data-i18n="what.title">Vad är hållbar utveckling?</h2>
-          <p data-i18n="what.p1">Hållbar utveckling betyder att vi ska kunna leva bra i dag utan att förstöra möjligheterna för människor som lever efter oss. Begreppet blev känt 1987 genom FN-rapporten <em>Vår gemensamma framtid</em>, ofta kallad Brundtlandrapporten.</p>
+          <blockquote class="quote">
+            <p data-i18n="what.quote">”En hållbar utveckling är en utveckling som tillfredsställer dagens behov utan att äventyra kommande generationers möjligheter att tillfredsställa sina behov.”</p>
+            <footer data-i18n="what.quoteBy">Brundtlandrapporten <em>Vår gemensamma framtid</em>, FN 1987</footer>
+          </blockquote>
+          <p data-i18n="what.p1">Hållbar utveckling betyder att vi ska kunna leva bra i dag utan att förstöra för dem som lever efter oss. Begreppet blev känt 1987 genom FN-rapporten <em>Vår gemensamma framtid</em>. Den kallas ofta Brundtlandrapporten.</p>
           <p data-i18n="what.p2">Hållbarhet brukar delas in i tre delar som hänger ihop:</p>
           <div class="dims">
-            <p class="dim" data-i18n="what.d1"><strong>Ekologisk</strong>Naturen: klimatet, luften, vattnet och den biologiska mångfalden.</p>
-            <p class="dim" data-i18n="what.d2"><strong>Social</strong>Människor: hälsa, jämlikhet och att alla får sina grundbehov uppfyllda.</p>
-            <p class="dim" data-i18n="what.d3"><strong>Ekonomisk</strong>En ekonomi som fungerar på lång sikt utan att slita ut människor eller natur.</p>
+            <p class="dim" data-i18n="what.d1"><strong>Miljö</strong>Naturen: klimatet, luften, vattnet och den biologiska mångfalden.</p>
+            <p class="dim" data-i18n="what.d2"><strong>Ekonomisk</strong>En ekonomi som fungerar länge utan att slita ut människor eller natur.</p>
+            <p class="dim" data-i18n="what.d3"><strong>Social</strong>Människor: hälsa, jämlikhet och att alla får sina grundbehov uppfyllda.</p>
           </div>
-          <p data-i18n="what.p3">År 2015 enades FN:s medlemsländer om <strong>Agenda 2030</strong> med 17 globala mål, bland annat att stoppa klimatförändringarna, ge alla tillgång till rent vatten och minska fattigdomen. Målen ska vara nådda år 2030.</p>
+          <p data-i18n="what.p3">År 2015 enades FN:s medlemsländer om <strong>Agenda 2030</strong> med 17 globala mål. Bland annat ska vi stoppa klimatförändringarna, ge alla rent vatten och minska fattigdomen.</p>
         </div>
-        <figure>
-          <img src="img/dimensioner.svg" alt="Tre överlappande cirklar: ekologisk, social och ekonomisk hållbarhet. I mitten, där alla tre möts, står hållbar utveckling." data-i18n-alt="what.img" width="400" height="380">
-          <figcaption data-i18n="what.cap">Hållbar utveckling uppstår där alla tre delar fungerar samtidigt.</figcaption>
+        <figure class="venn-figure">
+        <svg class="venn" viewBox="0 0 420 400" role="img" aria-label="Tre överlappande cirklar: social, miljö och ekonomisk hållbarhet. Där social och miljö möts står uthållig, där social och ekonomisk möts rättvis och där miljö och ekonomisk möts livskraftig. I mitten, där alla tre möts, står hållbar utveckling." data-i18n-aria="venn.aria">
+          <circle cx="210" cy="135" r="115" class="v-social"/>
+          <circle cx="145" cy="250" r="115" class="v-miljo"/>
+          <circle cx="275" cy="250" r="115" class="v-ekonomi"/>
+          <text x="210" y="62" class="v-big" data-i18n="venn.social">Social</text>
+          <text x="92" y="318" class="v-big" data-i18n="venn.miljo">Miljö</text>
+          <text x="328" y="318" class="v-big" data-i18n="venn.ekonomi">Ekonomisk</text>
+          <text x="140" y="168" class="v-small" data-i18n="venn.uthallig">Uthållig</text>
+          <text x="280" y="168" class="v-small" data-i18n="venn.rattvis">Rättvis</text>
+          <text x="210" y="320" class="v-small" data-i18n="venn.livskraftig">Livskraftig</text>
+          <circle cx="210" cy="212" r="44" class="v-center"/>
+          <text x="210" y="207" class="v-center-text" data-i18n="venn.hu1">Hållbar</text>
+          <text x="210" y="229" class="v-center-text" data-i18n="venn.hu2">utveckling</text>
+        </svg>
+          <figcaption data-i18n="what.cap">Hållbar utveckling uppstår där alla tre delar fungerar samtidigt. Bild: gruppen.</figcaption>
         </figure>
       </div>
+
+      <h3 class="subhead" data-i18n="eco.title">Ekonomisk hållbarhet i praktiken</h3>
+      <p data-i18n="eco.p">Ekonomisk hållbarhet betyder att ekonomin ska kunna växa och fungera länge. Det får inte ske genom att vi slösar med jordens resurser eller skadar människor och natur. I praktiken handlar det om att:</p>
+      <ul class="eco-list">
+        <li data-i18n="eco.1"><strong>Klara kriser:</strong> företag och samhällen bygger en ekonomi som tål framtida kriser.</li>
+        <li data-i18n="eco.2"><strong>Hushålla med resurser:</strong> använda naturtillgångar och pengar på ett ansvarsfullt sätt.</li>
+        <li data-i18n="eco.3"><strong>Tänka cirkulärt:</strong> dela, låna, återanvända, laga och återvinna, så att mindre blir avfall.</li>
+        <li data-i18n="eco.4"><strong>Växa i balans:</strong> vinst får inte gå ut över mänskliga rättigheter, bra arbetsvillkor eller miljön.</li>
+      </ul>
+      <p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://www.regionstockholm.se/om-region-stockholm/hallbarhet/ekonomisk-hallbarhet/" target="_blank" rel="noopener" data-i18n="src.regionsthlm">Region Stockholm: Ekonomisk hållbarhet</a></p>
     </section>
 
-    <!-- Så fungerar spelet -->
+    <!-- Så fungerar quizen -->
     <section class="section" aria-labelledby="spel-title">
-      <h2 id="spel-title" data-i18n="how.title">Så spelar du</h2>
+      <h2 id="spel-title" data-i18n="how.title">Så fungerar quizen</h2>
       <ol class="steps">
         <li>
-          <h3 data-i18n="how.1.t">Gissa</h3>
-          <p data-i18n="how.1.p">Rangordna länder, livsmedel och färdsätt, gissa siffror med ett reglage eller välj rätt svar.</p>
+          <h3 data-i18n="how.1.t">Välj område</h3>
+          <p data-i18n="how.1.p">Spela ett område i taget eller alla fyra. Varje område har fyra frågor.</p>
         </li>
         <li>
-          <h3 data-i18n="how.2.t">Jämför</h3>
-          <p data-i18n="how.2.p">Se direkt i ett diagram hur nära du var. Ju närmare, desto fler poäng, upp till 100 per fråga.</p>
+          <h3 data-i18n="how.2.t">Svara</h3>
+          <p data-i18n="how.2.p">Välj rätt svar av fyra, eller sortera alternativen i rätt ordning.</p>
         </li>
         <li>
-          <h3 data-i18n="how.3.t">Utforska</h3>
-          <p data-i18n="how.3.p">Efter varje svar kan du ändra värden själv och se vad som händer, till exempel hur långt du reser.</p>
+          <h3 data-i18n="how.3.t">Se svaret</h3>
+          <p data-i18n="how.3.p">Du får direkt veta om du hade rätt, med en förklaring, ett diagram och en länk för att läsa mer.</p>
         </li>
       </ol>
       <div class="center-actions">
-        <a class="btn btn-primary" href="spel.html"><span data-i18n="btn.play">Börja spela</span> <span class="btn-mark" aria-hidden="true"></span></a>
+        <a class="btn btn-primary" href="spel.html"><span data-i18n="btn.quiz">Gör quizen</span> <span class="btn-mark" aria-hidden="true"></span></a>
       </div>
     </section>
+
+    <div class="prose prose-sources">
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title" data-i18n="src.title">Källor</h2>
+        <ul>
+          <li><a href="https://sv.wikipedia.org/wiki/H%C3%A5llbar_utveckling" target="_blank" rel="noopener" data-i18n="src.wiki">Wikipedia: Hållbar utveckling</a></li>
+          <li><a href="https://www.regionstockholm.se/om-region-stockholm/hallbarhet/ekonomisk-hallbarhet/" target="_blank" rel="noopener" data-i18n="src.regionsthlm">Region Stockholm: Ekonomisk hållbarhet</a></li>
+          <li><a href="https://www.nationthailand.com/sustainability/net-zero/40068008" target="_blank" rel="noopener" data-i18n="src.sdr">SDSN: Sustainable Development Report 2026, SDG-index (via Nation Thailand, 29 juni 2026)</a></li>
+        </ul>
+      </section>
+    </div>
   </main>
 
   <!-- Sidfot -->
   <footer class="site-footer">
-    <p data-i18n="foot.1">Hållbart läge är en prototyp för en webbkurs om hållbar utveckling, framtagen för InfoHållbar AB på uppdrag av Yttersjö kommun.</p>
-    <p data-i18n="foot.2">Statistiken kommer från WHO, UNICEF, Global Carbon Project och forskning sammanställd av Our World in Data. Källor anges under varje diagram.</p>
+    <p data-i18n="foot.1">Hållbart läge är en prototyp för en webbkurs om hållbar utveckling, gjord för InfoHållbar AB på uppdrag av Yttersjö kommun.</p>
+    <p data-i18n="foot.2">Texter: Herman (Kost), Andi (Energi), Minh (Transport) och Chris (Social). Källor anges under varje diagram och längst ned på varje sida. Alla bilder och diagram är gjorda av gruppen.</p>
   </footer>
 
   <!-- Skripten laddas i den här ordningen eftersom de bygger på varandra:
-       i18n.js (språkmotor) -> lang/*.js (texter) -> data.js (statistik)
-       -> charts.js (diagram) -> explore.js (verktyg) -> sidans eget skript -->
+       leaves.js (löven) -> i18n.js (språkmotor) -> lang/*.js (texter)
+       -> data.js (källor, diagramdata, quiz) -> charts.js (diagram)
+       -> explore.js (källrader, bubblor i quizen) -> sidans egna skript -->
   <script src="js/leaves.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/lang/sv.js"></script>
@@ -204,9 +272,6 @@
   <script src="js/data.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/explore.js"></script>
-  <!-- Det rörliga bubbeldiagrammet: data för 1990–2022 och själva diagrammet -->
-  <script src="js/data-tid.js"></script>
-  <script src="js/bubbles.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

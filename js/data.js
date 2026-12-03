@@ -1,615 +1,551 @@
 /* ==========================================================================
    data.js
    --------------------------------------------------------------------------
-   All statistik och alla spelfrågor samlas här, på ett enda ställe.
+   Källor, diagramdata och alla quizfrågor samlas här, på ett enda ställe.
    Vill man uppdatera en siffra eller lägga till en fråga ändrar man bara
-   i den här filen, sidorna och spelet läser allt härifrån.
+   i den här filen. Sidorna och quizen läser allt härifrån.
 
-   Språk: all text skrivs på tre språk i samma objekt, t.ex.
-       label: { sv: "Kina", en: "China", es: "China" }
-   Längst ned i filen anropas I18N.localize(DATA), som byter varje sådant
-   objekt mot texten på det språk användaren valt (se js/i18n.js).
-   Tal skrivs alltid med punkt i koden (4.7) – de formateras rätt för
-   varje språk när de visas (4,7 på svenska och spanska, 4.7 på engelska).
-   I löptext (explanation) skrivs talen som de ska visas på respektive språk.
+   Språk: text skrivs på tre språk i samma objekt, t.ex.
+       label: { sv: "Tåg", en: "Train", es: "Tren" }
+   Längst ned anropas I18N.localize(DATA), som byter varje sådant objekt mot
+   texten på det språk användaren valt (se js/i18n.js). Tal skrivs med punkt
+   i koden (4.7) och visas rätt för varje språk (4,7 eller 4.7).
 
-   Varför en .js-fil och inte en .json-fil?
-   När sidorna öppnas direkt från en mapp (adressen börjar med file://)
-   får webbläsaren inte läsa lokala JSON-filer med fetch(). En vanlig
-   <script>-fil laddas däremot alltid, så prototypen fungerar utan webbserver.
+   Varför .js och inte .json? Sidorna ska fungera direkt från en mapp
+   (file://), och där får webbläsaren inte läsa JSON-filer med fetch().
+   En vanlig <script>-fil laddas alltid.
+
+   Innehållet kommer från gruppens texter:
+     Kost – Herman, Energi – Andi, Transport – Minh, Social – Chris.
    ========================================================================== */
 
 var DATA = {};
 
-/* --------------------------------------------------------------------------
-   Enheter som används på flera ställen.
-   -------------------------------------------------------------------------- */
-var UNITS = {
-  ton:     { sv: "ton",           en: "tonnes",         es: "toneladas" },
-  tonCo2:  { sv: "ton CO₂",       en: "tonnes CO₂",     es: "t CO₂" },
-  bTon:    { sv: "miljarder ton", en: "billion tonnes", es: "mil millones de t" },
-  kgCo2e:  { sv: "kg CO₂e",       en: "kg CO₂e",        es: "kg CO₂e" },
-  kgPerKg: { sv: "kg CO₂e per kg", en: "kg CO₂e per kg", es: "kg CO₂e por kg" },
-  gCo2e:   { sv: "g CO₂e",        en: "g CO₂e",         es: "g CO₂e" },
-  kg:      { sv: "kg",            en: "kg",             es: "kg" },
-  pct:     { sv: "%",             en: "%",              es: "%" }
-};
+/* Kortform för en text som är likadan på alla språk (t.ex. namn på källor). */
+function same(text) { return { sv: text, en: text, es: text }; }
 
 /* --------------------------------------------------------------------------
-   Källor
-   Varje datamängd och fråga pekar på en nyckel här (t.ex. "whoAir").
-   Källornas titlar är på originalspråket (engelska), beskrivningen runt
-   omkring översätts.
+   KÄLLOR
+   Varje källa har ett namn och en länk till den exakta sidan.
+   Diagram och quizfrågor pekar på en nyckel här, t.ex. "nvTransport".
    -------------------------------------------------------------------------- */
 DATA.sources = {
-  gcb: {
-    name: { sv: "Global Carbon Budget 2025 (Global Carbon Project), via Our World in Data",
-            en: "Global Carbon Budget 2025 (Global Carbon Project), via Our World in Data",
-            es: "Global Carbon Budget 2025 (Global Carbon Project), vía Our World in Data" },
-    url: "https://ourworldindata.org/co2-emissions"
-  },
-  owidFood: {
-    name: { sv: "Poore & Nemecek (2018), Science, via Our World in Data",
-            en: "Poore & Nemecek (2018), Science, via Our World in Data",
-            es: "Poore & Nemecek (2018), Science, vía Our World in Data" },
-    url: "https://ourworldindata.org/grapher/ghg-per-kg-poore"
-  },
-  owidFoodShare: {
-    name: { sv: "Our World in Data: Food production is responsible for one-quarter of the world’s greenhouse gas emissions",
-            en: "Our World in Data: Food production is responsible for one-quarter of the world’s greenhouse gas emissions",
-            es: "Our World in Data: Food production is responsible for one-quarter of the world’s greenhouse gas emissions" },
-    url: "https://ourworldindata.org/food-ghg-emissions"
-  },
-  owidTravel: {
-    name: { sv: "Our World in Data (2023): Which form of transport has the smallest carbon footprint?",
-            en: "Our World in Data (2023): Which form of transport has the smallest carbon footprint?",
-            es: "Our World in Data (2023): Which form of transport has the smallest carbon footprint?" },
-    url: "https://ourworldindata.org/travel-carbon-footprint"
-  },
-  whoAir: {
-    name: { sv: "WHO: Ambient (outdoor) air quality and health (faktablad)",
-            en: "WHO: Ambient (outdoor) air quality and health (fact sheet)",
-            es: "OMS: Ambient (outdoor) air quality and health (nota descriptiva)" },
-    url: "https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health"
-  },
-  jmp: {
-    name: { sv: "WHO & UNICEF, JMP-rapporten 2025: Progress on household drinking water, sanitation and hygiene 2000–2024",
-            en: "WHO & UNICEF, JMP report 2025: Progress on household drinking water, sanitation and hygiene 2000–2024",
-            es: "OMS y UNICEF, informe JMP 2025: Progress on household drinking water, sanitation and hygiene 2000–2024" },
-    url: "https://www.who.int/news/item/26-08-2025-1-in-4-people-globally-still-lack-access-to-safe-drinking-water---who--unicef"
-  },
-  owidTime: {
-    name: { sv: "Global Carbon Budget 2025, Maddison Project Database 2023 och befolkningsdata, via Our World in Data",
-            en: "Global Carbon Budget 2025, Maddison Project Database 2023 and population data, via Our World in Data",
-            es: "Global Carbon Budget 2025, Maddison Project Database 2023 y datos de población, vía Our World in Data" },
-    url: "https://github.com/owid/co2-data"
-  },
-  un: {
-    name: { sv: "Globala målen – FN:s Agenda 2030",
-            en: "The Sustainable Development Goals – UN 2030 Agenda",
-            es: "Objetivos de Desarrollo Sostenible – Agenda 2030 de la ONU" },
-    url: { sv: "https://www.globalamalen.se/",
-           en: "https://sdgs.un.org/goals",
-           es: "https://www.un.org/sustainabledevelopment/es/" }
-  }
+  // Startsidan
+  sdr2026:      { name: same("SDSN, Sustainable Development Report 2026: SDG Index (via Nation Thailand, 29 juni 2026)"),
+                  url: "https://www.nationthailand.com/sustainability/net-zero/40068008" },
+  // Kost
+  ugglan:       { name: same("Ugglans Biologi: Näringspyramiden"), url: "https://biologi.ugglansno.se/naringspyramiden/" },
+  ehinger:      { name: same("Magnus Ehinger: Energiflödet i ekosystemet"),
+                  url: "https://undervisning.ehinger.nu/amnen/biologi-1/lektioner/ekologi/energiflodet-i-ekosystemet.html" },
+  slvFull:      { name: same("Livsmedelsverket: Hur får man i sig fullvärdigt protein som vegan?"),
+                  url: "https://fragor.livsmedelsverket.se/org/livsmedelsverket/d/fullvardigt-protein/" },
+  nvPollinator: { name: same("Naturvårdsverket: Vilda pollinatörer"),
+                  url: "https://www.naturvardsverket.se/amnesomraden/pollinering/vilda-pollinatorer-och-pollinering/vilda-pollinatorer/" },
+  // Energi
+  owidSector:   { name: same("Our World in Data: Greenhouse gas emissions by sector (data: Climate Watch 2026)"),
+                  url: "https://ourworldindata.org/emissions-by-sector" },
+  vattenfall:   { name: same("Vattenfall: Förnybar eller fossilfri energi?"),
+                  url: "https://www.vattenfall.se/fokus/hallbarhet/fornybar-eller-fossilfri-energi/" },
+  unRenewable:  { name: same("FN: What is renewable energy?"), url: "https://www.un.org/en/climatechange/what-is-renewable-energy" },
+  nsfVatten:    { name: same("Naturskyddsföreningen: Hur fungerar vattenkraft?"),
+                  url: "https://www.naturskyddsforeningen.se/faktablad/hur-fungerar-vattenkraft/" },
+  owidTime:     { name: { sv: "Our World in Data: owid-co2-data (Global Carbon Budget 2025, Maddison Project Database 2023, befolkningsdata)",
+                          en: "Our World in Data: owid-co2-data (Global Carbon Budget 2025, Maddison Project Database 2023, population data)",
+                          es: "Our World in Data: owid-co2-data (Global Carbon Budget 2025, Maddison Project Database 2023, datos de población)" },
+                  url: "https://github.com/owid/co2-data" },
+  // Transport
+  nvTransport:  { name: same("Naturvårdsverket: Växthusgaser, utsläpp från inrikes transporter"),
+                  url: "https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/" },
+  skanetrafiken:{ name: same("Skånetrafiken: Hållbarhetsredovisning 2024"),
+                  url: "https://www.skanetrafiken.se/globalassets/dokumentbank/miljo/hallbarhetsredovisning-2024-210x297mm-28-april.pdf" },
+  trafaResvanor:{ name: same("Trafikanalys: Resvanor i Sverige 2024"),
+                  url: "https://prod.trafa.se/globalassets/statistik/resvanor/2025/resvanor-i-sverige-2024.pdf" },
+  trafaArbete:  { name: same("Trafikanalys: Transportarbete i Sverige 2000–2025"),
+                  url: "https://www.trafa.se/globalassets/statistik/transportarbete/2025/transportarbete-i-sverige-2000-2025.pdf" },
+  drivkraft2026:{ name: same("Drivkraft Sverige: Omställningsbarometern 2026 nr 2"),
+                  url: "https://drivkraftsverige.se/wp-content/uploads/2026/06/DS-2026-OBnr2-slutlig.pdf" },
+  ekonomifakta: { name: same("Ekonomifakta: Reduktionsplikt"),
+                  url: "https://www.ekonomifakta.se/sakomraden/energi/styrmedel/reduktionsplikt_1211453.html" },
+  volvo:        { name: same("Volvokoncernen: Vätgas och bränsleceller"),
+                  url: "https://www.volvogroup.com/se/sustainable-transportation/sustainable-solutions/hydrogen-fuel-cells.html" },
+  // Social
+  unSdg2026:    { name: same("FN: The Sustainable Development Goals Report 2026, mål 1"), url: "https://unstats.un.org/sdgs/report/2026/Goal-01/" },
+  worldBank:    { name: same("Världsbanken: Poverty"), url: "https://www.worldbank.org/poverty" },
+  scbVal2022:   { name: same("SCB: Valdeltagandeundersökningen 2022"),
+                  url: "https://www.scb.se/hitta-statistik/statistik-efter-amne/demokrati/allmanna-val/allmanna-val-valdeltagandeundersokningen/pong/statistiknyhet/allmanna-val-valdeltagandeundersokningen-2022/" },
+  guVal:        { name: same("Göteborgs universitet: Valresultat i Sverige 1921–2014"),
+                  url: "https://www.gu.se/sites/default/files/2020-06/2018-1%20Valresultat%20i%20Sverige%201921-2014.pdf" },
+  tv4Val2026:   { name: same("TT via TV4: Valet sluträknat (2026)"),
+                  url: "https://www.tv4.se/artikel/tt-260919-valroster1-ea11dc1b/valet-slutraknat-var-tredje-riksdagsledamot-ny" },
+  polisen2026:  { name: same("Polisen: Oron för brottsligheten minskar och förtroendet för polisen ökar (2026)"),
+                  url: "https://polisen.se/aktuellt/nyheter/nationell/2026/oktober/oron-for-brottsligheten-minskar-och-fortroendet-for-polisen-okar/" },
+  fhmEnsamhet:  { name: same("Folkhälsomyndigheten via TT: Ensamhet är vår tids tysta folkhälsokris"),
+                  url: "https://via.tt.se/pressmeddelande/4423696/ensamhet-ar-var-tids-tysta-folkhalsokris-darfor-behovs-fler-vagar-till-gemenskap?lang=sv" },
+  gapminder:    { name: { sv: "Gapminder: öppna data (Fast Track och Systema Globalis), CC BY 4.0",
+                          en: "Gapminder: open data (Fast Track and Systema Globalis), CC BY 4.0",
+                          es: "Gapminder: datos abiertos (Fast Track y Systema Globalis), CC BY 4.0" },
+                  url: "https://github.com/open-numbers/ddf--gapminder--fasttrack" }
 };
 
 /* --------------------------------------------------------------------------
-   Delområden. Nyckeln (t.ex. "klimat") används också som CSS-klass
-   och som adress till spelet (spel.html#klimat).
+   DELOMRÅDEN. Nyckeln (t.ex. "kost") används som CSS-klass för färgen och
+   som adress till quizen (spel.html#kost).
    -------------------------------------------------------------------------- */
 DATA.areas = {
-  klimat:    { name: { sv: "Klimat",          en: "Climate",                  es: "Clima" },                   page: "klimat.html" },
-  mat:       { name: { sv: "Mat",             en: "Food",                     es: "Alimentación" },            page: "mat.html" },
-  transport: { name: { sv: "Transport",       en: "Transport",                es: "Transporte" },              page: "transport.html" },
-  halsa:     { name: { sv: "Hälsa och miljö", en: "Health and environment",   es: "Salud y medio ambiente" },  page: "halsa.html" }
+  kost:      { name: { sv: "Kost",      en: "Food",      es: "Alimentación" }, page: "kost.html" },
+  energi:    { name: { sv: "Energi",    en: "Energy",    es: "Energía" },      page: "energi.html" },
+  transport: { name: { sv: "Transport", en: "Transport", es: "Transporte" },   page: "transport.html" },
+  social:    { name: { sv: "Social",    en: "Social",    es: "Social" },       page: "social.html" }
 };
+
+/* ==========================================================================
+   DIAGRAMDATA för sidorna. Varje diagram ritas av js/main.js.
+   ========================================================================== */
+DATA.charts = {};
+
+/* STARTSIDAN: SDG-index 2026 (0–100), de tio bästa och de tio sämsta av 169 länder. */
+DATA.charts.sdgTop = [
+  { id: "fi", label: { sv: "1. Finland", en: "1. Finland", es: "1. Finlandia" }, value: 87.4 },
+  { id: "se", label: { sv: "2. Sverige", en: "2. Sweden", es: "2. Suecia" }, value: 86.3 },
+  { id: "dk", label: { sv: "3. Danmark", en: "3. Denmark", es: "3. Dinamarca" }, value: 85.7 },
+  { id: "no", label: { sv: "4. Norge", en: "4. Norway", es: "4. Noruega" }, value: 84.1 },
+  { id: "de", label: { sv: "5. Tyskland", en: "5. Germany", es: "5. Alemania" }, value: 84.0 },
+  { id: "at", label: { sv: "6. Österrike", en: "6. Austria", es: "6. Austria" }, value: 83.9 },
+  { id: "fr", label: { sv: "7. Frankrike", en: "7. France", es: "7. Francia" }, value: 83.4 },
+  { id: "gb", label: { sv: "8. Storbritannien", en: "8. United Kingdom", es: "8. Reino Unido" }, value: 82.5 },
+  { id: "is", label: { sv: "9. Island", en: "9. Iceland", es: "9. Islandia" }, value: 82.3 },
+  { id: "cz", label: { sv: "10. Tjeckien", en: "10. Czechia", es: "10. Chequia" }, value: 82.2 }
+];
+DATA.charts.sdgBottom = [
+  { id: "ne", label: { sv: "160. Niger", en: "160. Niger", es: "160. Níger" }, value: 49.6 },
+  { id: "af", label: { sv: "161. Afghanistan", en: "161. Afghanistan", es: "161. Afganistán" }, value: 48.8 },
+  { id: "er", label: { sv: "162. Eritrea", en: "162. Eritrea", es: "162. Eritrea" }, value: 48.7 },
+  { id: "cd", label: { sv: "163. Kongo-Kinshasa", en: "163. DR Congo", es: "163. RD del Congo" }, value: 48.3 },
+  { id: "ye", label: { sv: "164. Jemen", en: "164. Yemen", es: "164. Yemen" }, value: 47.8 },
+  { id: "sd", label: { sv: "165. Sudan", en: "165. Sudan", es: "165. Sudán" }, value: 47.7 },
+  { id: "so", label: { sv: "166. Somalia", en: "166. Somalia", es: "166. Somalia" }, value: 46.2 },
+  { id: "td", label: { sv: "167. Tchad", en: "167. Chad", es: "167. Chad" }, value: 43.9 },
+  { id: "cf", label: { sv: "168. Centralafrikanska rep.", en: "168. Central African Rep.", es: "168. Rep. Centroafricana" }, value: 43.3 },
+  { id: "ss", label: { sv: "169. Sydsudan", en: "169. South Sudan", es: "169. Sudán del Sur" }, value: 39.9 }
+];
+
+/* ENERGI: växthusgasutsläpp per sektor i världen 2023, miljarder ton CO₂e.
+   Källa: Our World in Data (Climate Watch 2026). */
+DATA.charts.sectors = [
+  { id: "el",    label: { sv: "El och värme", en: "Electricity and heat", es: "Electricidad y calor" }, value: 17.0 },
+  { id: "trans", label: { sv: "Transporter", en: "Transport", es: "Transporte" }, value: 8.48 },
+  { id: "agri",  label: { sv: "Jordbruk", en: "Agriculture", es: "Agricultura" }, value: 6.24 },
+  { id: "manu",  label: { sv: "Tillverkning och bygg", en: "Manufacturing and construction", es: "Fabricación y construcción" }, value: 6.20 },
+  { id: "fug",   label: { sv: "Läckage från bränslen", en: "Fugitive emissions", es: "Emisiones fugitivas" }, value: 3.43 },
+  { id: "build", label: { sv: "Byggnader", en: "Buildings", es: "Edificios" }, value: 3.20 },
+  { id: "ind",   label: { sv: "Industriprocesser", en: "Industry", es: "Industria" }, value: 3.17 },
+  { id: "waste", label: { sv: "Avfall", en: "Waste", es: "Residuos" }, value: 1.95 },
+  { id: "avia",  label: { sv: "Flyg och sjöfart", en: "Aviation and shipping", es: "Aviación y transporte marítimo" }, value: 1.22 },
+  { id: "other", label: { sv: "Övrig förbränning", en: "Other fuel combustion", es: "Otra combustión" }, value: 0.604 },
+  { id: "land",  label: { sv: "Markanvändning och skog", en: "Land use and forestry", es: "Uso del suelo y bosques" }, value: 0.467 }
+];
+
+/* TRANSPORT (Minh). Källor anges vid varje diagram i transport.html. */
+DATA.charts.transportMt = [   // inrikes transporter, miljoner ton CO₂e
+  { id: "y2010", label: { sv: "2010 (beräknat)", en: "2010 (estimated)", es: "2010 (estimado)" }, value: 20.6 },
+  { id: "y2025", label: same("2025"), value: 16.8 },
+  { id: "goal",  label: { sv: "Mål 2030", en: "2030 target", es: "Meta 2030" }, value: 6.2 }
+];
+DATA.charts.perKm = [         // gram CO₂e per personkilometer
+  { id: "car",  label: { sv: "Bil", en: "Car", es: "Coche" }, value: 138 },
+  { id: "skt",  label: same("Skånetrafiken"), value: 5 },
+  { id: "rail", label: { sv: "Tåg", en: "Train", es: "Tren" }, value: 1 }
+];
+DATA.charts.trips = [         // antal resor 2024, miljoner
+  { id: "car", label: { sv: "Bil", en: "Car", es: "Coche" }, value: 2053 },
+  { id: "pt",  label: { sv: "Kollektivtrafik", en: "Public transport", es: "Transporte público" }, value: 708 }
+];
+DATA.charts.freight = [       // andel av godstransportarbetet 2025, procent
+  { id: "truck", label: { sv: "Lastbil", en: "Truck", es: "Camión" }, value: 52.5 },
+  { id: "sea",   label: { sv: "Sjöfart", en: "Shipping", es: "Transporte marítimo" }, value: 27 },
+  { id: "rail",  label: { sv: "Järnväg", en: "Rail", es: "Ferrocarril" }, value: 20.5 }
+];
+DATA.charts.biofuel = [       // andel biodrivmedel, första kvartalet, procent
+  { id: "q24", label: same("2024"), value: 13.4 },
+  { id: "q25", label: same("2025"), value: 14.2 },
+  { id: "q26", label: same("2026"), value: 17.2 }
+];
+DATA.charts.reduction = [     // reduktionsplikt, procent
+  { id: "r24", label: same("2024"), value: 6 },
+  { id: "r25", label: { sv: "Från juli 2025", en: "From July 2025", es: "Desde julio de 2025" }, value: 10 }
+];
+DATA.charts.hydrogen = [      // kg CO₂ per kg vätgas vid tillverkning
+  { id: "grey",  label: { sv: "Grå vätgas (naturgas)", en: "Grey hydrogen (natural gas)", es: "Hidrógeno gris (gas natural)" }, value: 10.5,
+    text: "9–12" },
+  { id: "green", label: { sv: "Grön vätgas (förnybar el)", en: "Green hydrogen (renewable power)", es: "Hidrógeno verde (electricidad renovable)" }, value: 0.2,
+    text: { sv: "nästan noll", en: "almost zero", es: "casi cero" } }
+];
+
+/* SOCIAL (Chris). */
+DATA.charts.turnout = [       // valdeltagande i riksdagsval, procent
+  [1976, 91.8], [1979, 90.7], [1982, 91.4], [1985, 89.9], [1988, 86.0], [1991, 86.7], [1994, 86.8],
+  [1998, 81.4], [2002, 80.1], [2006, 82.0], [2010, 84.6], [2014, 85.8], [2018, 87.2], [2022, 84.2], [2026, 84.9]
+];
+DATA.charts.policeTrust = [   // andel (16–84 år) med ganska eller mycket stort förtroende för polisen, procent
+  [2017, 42], [2018, 49], [2019, 52], [2020, 54], [2021, 58], [2022, 59], [2023, 54], [2024, 60], [2025, 62], [2026, 65]
+];
 
 /* --------------------------------------------------------------------------
-   KLIMAT: koldioxidutsläpp per person år 2024 (ton CO₂ från fossila källor).
-   Källa: Global Carbon Budget 2025.
-   "one" och "many" används för att bygga meningar i jämförelseverktyget,
-   t.ex. "en person i Qatar" / "personer i Indien".
+   Hjälpfunktion: plockar ut poster ur en lista i angiven ordning.
    -------------------------------------------------------------------------- */
-DATA.co2PerCapita = {
-  year: 2024,
-  unit: UNITS.ton,
-  decimals: 1,
-  source: "gcb",
-  worldAverage: 4.7,
-  items: [
-    { id: "qatar", value: 41.3,
-      label: { sv: "Qatar", en: "Qatar", es: "Catar" },
-      one:   { sv: "en person i Qatar", en: "one person in Qatar", es: "una persona en Catar" },
-      many:  { sv: "personer i Qatar",  en: "people in Qatar",     es: "personas en Catar" } },
-    { id: "australia", value: 14.5,
-      label: { sv: "Australien", en: "Australia", es: "Australia" },
-      one:   { sv: "en person i Australien", en: "one person in Australia", es: "una persona en Australia" },
-      many:  { sv: "personer i Australien",  en: "people in Australia",     es: "personas en Australia" } },
-    { id: "usa", value: 14.2,
-      label: { sv: "USA", en: "USA", es: "EE. UU." },
-      one:   { sv: "en person i USA", en: "one person in the USA", es: "una persona en EE. UU." },
-      many:  { sv: "personer i USA",  en: "people in the USA",     es: "personas en EE. UU." } },
-    { id: "china", value: 8.7,
-      label: { sv: "Kina", en: "China", es: "China" },
-      one:   { sv: "en person i Kina", en: "one person in China", es: "una persona en China" },
-      many:  { sv: "personer i Kina",  en: "people in China",     es: "personas en China" } },
-    { id: "sweden", value: 3.6,
-      label: { sv: "Sverige", en: "Sweden", es: "Suecia" },
-      one:   { sv: "en person i Sverige", en: "one person in Sweden", es: "una persona en Suecia" },
-      many:  { sv: "personer i Sverige",  en: "people in Sweden",     es: "personas en Suecia" } },
-    { id: "india", value: 2.2,
-      label: { sv: "Indien", en: "India", es: "India" },
-      one:   { sv: "en person i Indien", en: "one person in India", es: "una persona en la India" },
-      many:  { sv: "personer i Indien",  en: "people in India",     es: "personas en la India" } }
-  ]
-};
-
-/* Totala utsläpp 2024 i miljarder ton CO₂ (för frågan om största utsläppare). */
-DATA.co2Total = {
-  year: 2024,
-  unit: UNITS.bTon,
-  decimals: 1,
-  source: "gcb",
-  items: [
-    { id: "china", label: { sv: "Kina",   en: "China", es: "China" },   value: 12.3 },
-    { id: "usa",   label: { sv: "USA",    en: "USA",   es: "EE. UU." }, value: 4.9 },
-    { id: "india", label: { sv: "Indien", en: "India", es: "India" },   value: 3.2 }
-  ]
-};
-
-/* --------------------------------------------------------------------------
-   MAT: växthusgasutsläpp per livsmedel, globalt genomsnitt.
-   kg   = kg CO₂-ekvivalenter per kilo livsmedel
-   prot = kg CO₂-ekvivalenter per 100 gram protein (saknas för vissa varor)
-   Källa: Poore & Nemecek (2018) via Our World in Data.
-   -------------------------------------------------------------------------- */
-DATA.food = {
-  source: "owidFood",
-  shareOfGlobalEmissions: 26,    // procent av världens växthusgasutsläpp
-  wasteShareOfFoodEmissions: 25, // procent av matens utsläpp som kommer från svinn
-  items: [
-    { id: "beef",      kg: 99.48, prot: 49.9, label: { sv: "Nötkött (köttdjur)", en: "Beef (beef herd)", es: "Vacuno (ganado de carne)" } },
-    { id: "chocolate", kg: 46.65,             label: { sv: "Mörk choklad",       en: "Dark chocolate",   es: "Chocolate negro" } },
-    { id: "lamb",      kg: 39.72, prot: 19.9, label: { sv: "Lammkött",           en: "Lamb",             es: "Cordero" } },
-    { id: "coffee",    kg: 28.53,             label: { sv: "Kaffe",              en: "Coffee",           es: "Café" } },
-    { id: "cheese",    kg: 23.88, prot: 10.8, label: { sv: "Ost",                en: "Cheese",           es: "Queso" } },
-    { id: "pork",      kg: 12.31, prot: 7.6,  label: { sv: "Fläskkött",          en: "Pork",             es: "Cerdo" } },
-    { id: "poultry",   kg: 9.87,  prot: 5.7,  label: { sv: "Kyckling",           en: "Chicken",          es: "Pollo" } },
-    { id: "eggs",      kg: 4.67,  prot: 4.2,  label: { sv: "Ägg",                en: "Eggs",             es: "Huevos" } },
-    { id: "tofu",      kg: 3.16,  prot: 2.0,  label: { sv: "Tofu",               en: "Tofu",             es: "Tofu" } },
-    { id: "peas",      kg: 0.98,  prot: 0.4,  label: { sv: "Ärtor",              en: "Peas",             es: "Guisantes" } }
-  ]
-};
-
-/* --------------------------------------------------------------------------
-   TRANSPORT: gram CO₂-ekvivalenter per personkilometer (en person, en km).
-   Bil räknas med en person i bilen. Siffrorna bygger på brittiska
-   myndighetsdata som sammanställts av Our World in Data.
-   "car: true" betyder att värdet delas om man är fler i bilen.
-   -------------------------------------------------------------------------- */
-DATA.travel = {
-  source: "owidTravel",
-  items: [
-    { id: "domflight", value: 246,            label: { sv: "Inrikesflyg",     en: "Domestic flight",        es: "Vuelo nacional" } },
-    { id: "petrol",    value: 170, car: true, label: { sv: "Bensinbil",       en: "Petrol car",             es: "Coche de gasolina" } },
-    { id: "longhaul",  value: 148,            label: { sv: "Långdistansflyg", en: "Long-haul flight",       es: "Vuelo de larga distancia" } },
-    { id: "moto",      value: 114,            label: { sv: "Motorcykel",      en: "Motorbike",              es: "Moto" } },
-    { id: "bus",       value: 97,             label: { sv: "Buss",            en: "Bus",                    es: "Autobús" } },
-    { id: "ev",        value: 47,  car: true, label: { sv: "Elbil",           en: "Electric car",           es: "Coche eléctrico" } },
-    { id: "rail",      value: 35,             label: { sv: "Tåg",             en: "Train",                  es: "Tren" } },
-    { id: "ferry",     value: 19,             label: { sv: "Färja (gående)",  en: "Ferry (foot passenger)", es: "Ferri (a pie)" } }
-  ]
-};
-
-/* --------------------------------------------------------------------------
-   HÄLSA OCH MILJÖ
-   Luft: WHO:s faktablad om luftkvalitet och hälsa.
-   Vatten: WHO/UNICEF:s gemensamma uppföljning (JMP), rapport 2025.
-   -------------------------------------------------------------------------- */
-DATA.air = {
-  source: "whoAir",
-  exceedShare: 99,      // % av världens befolkning (2019) där WHO:s riktvärden inte klaras
-  deathsTotal: 6.7,     // miljoner förtida dödsfall per år, utomhus- och inomhusluft
-  deathsAmbient: 4.2,   // miljoner förtida dödsfall 2019, bara utomhusluft
-  lowMiddleShare: 89    // % av dödsfallen (utomhusluft) i låg- och medelinkomstländer
-};
-
-DATA.water = {
-  source: "jmp",
-  safe2015: 68,         // % av världens befolkning med säkert dricksvatten 2015
-  safe2024: 74,         // % år 2024
-  lackingBillion: 2.1,  // miljarder människor utan säkert dricksvatten 2024
-  surfaceMillion: 106   // miljoner som dricker obehandlat ytvatten
-};
-
-/* --------------------------------------------------------------------------
-   Hjälpfunktion: plockar ut poster ur en lista i den ordning id:na anges
-   och gör om dem till formen { id, label, value } som diagrammen använder.
-   valueKey anger vilket fält som ska bli "value" (t.ex. "kg" för mat).
-   -------------------------------------------------------------------------- */
-DATA.pick = function (list, ids, valueKey) {
+DATA.pick = function (list, ids) {
   return ids.map(function (id) {
-    var found = list.filter(function (item) { return item.id === id; })[0];
-    return {
-      id: found.id,
-      label: found.label,
-      value: valueKey ? found[valueKey] : found.value
-    };
+    return list.filter(function (item) { return item.id === id; })[0];
   });
 };
 
 /* ==========================================================================
-   SPELFRÅGOR
+   QUIZFRÅGOR
    --------------------------------------------------------------------------
-   Tre typer av frågor:
-     "rank"     – dra raderna i rätt ordning, högst först.
-                  items: posterna (rätt ordning räknas ut från value).
-     "estimate" – gissa ett tal med ett reglage.
-                  min, max, step, answer, unit, decimals
-                  tolerance: hur långt ifrån man får vara för att få poäng.
-     "choice"   – välj ett av flera alternativ.
-                  options: [{ id, label, value? }], correct: id för rätt svar.
-                  Har alternativen "value" ritas de som diagram efter svaret.
-
+   Två typer, enligt kravspecifikationen:
+     "choice" – flerval: fyra alternativ, ett är rätt.
+                options: [{ id, label, value? }], correct: id för rätt svar.
+                Har alternativen "value" ritas de som stapeldiagram efter svaret.
+     "rank"   – rangordning med 3–6 alternativ.
+                items: [{ id, label, value }]. Rätt ordning räknas ut från value.
+                order: "desc" (högst först, standard) eller "asc" (lägst först).
    Gemensamma fält:
-     area        – vilket delområde frågan hör till
-     prompt      – själva frågan (på tre språk)
-     hint        – kort hjälptext under frågan (valfri)
+     area        – delområde (kost, energi, transport, social)
+     prompt      – frågan
+     hint        – kort hjälptext (valfri)
      explanation – förklaring som visas efter svaret
-     source      – nyckel i DATA.sources
-     explore     – namnet på ett verktyg i explore.js som visas efter svaret
-     track       – (valfritt, för explore "bubbles") länder att följa i det
-                   rörliga diagrammet, som landskoder, t.ex. ["SWE", "CHN"]
-   Ordningen nedan blandar områdena så att spelet varierar.
+     source      – nyckel i DATA.sources: länken "Läs mer"
+     section     – avsnitt på områdessidan, t.ex. "kost.html#protein"
+     chart       – (valfritt) diagram efter svaret: { items, unit, decimals }
+     bubbles     – (valfritt) rörligt bubbeldiagram efter svaret: { set, track }
    ========================================================================== */
 DATA.questions = [
+
+  /* ------------------------------ KOST (Herman) ------------------------------ */
   {
-    id: "klimat-rank",
-    area: "klimat",
-    type: "rank",
-    prompt: {
-      sv: "Rangordna länderna efter koldioxidutsläpp per person år 2024.",
-      en: "Rank the countries by carbon dioxide emissions per person in 2024.",
-      es: "Ordena los países según sus emisiones de dióxido de carbono por persona en 2024."
-    },
-    hint: {
-      sv: "Högst utsläpp överst. Dra raderna eller använd pilknapparna.",
-      en: "Highest emissions at the top. Drag the rows or use the arrow buttons.",
-      es: "Las mayores emisiones arriba. Arrastra las filas o usa los botones de flecha."
-    },
-    unit: UNITS.tonCo2,
-    decimals: 1,
-    items: DATA.pick(DATA.co2PerCapita.items, ["sweden", "usa", "india", "qatar", "china", "australia"]),
-    refLine: { value: 4.7, label: { sv: "Världssnitt 4,7 ton", en: "World average 4.7 tonnes", es: "Media mundial 4,7 toneladas" } },
-    explanation: {
-      sv: "Qatar ligger i topp med 41,3 ton per person, nästan nio gånger världssnittet på 4,7 ton. Länder med stor olje- och gasproduktion och liten befolkning hamnar ofta högt. Australien och USA ligger nästan jämsides. En svensk släpper i snitt ut 3,6 ton, mycket tack vare att elen i Sverige främst kommer från vatten- och kärnkraft.",
-      en: "Qatar comes top with 41.3 tonnes per person, almost nine times the world average of 4.7 tonnes. Countries with large oil and gas production and small populations often rank high. Australia and the USA are almost level. A person in Sweden emits 3.6 tonnes on average, largely because Swedish electricity comes mainly from hydro and nuclear power.",
-      es: "Catar encabeza la lista con 41,3 toneladas por persona, casi nueve veces la media mundial de 4,7 toneladas. Los países con mucha producción de petróleo y gas y poca población suelen quedar arriba. Australia y EE. UU. están casi empatados. Una persona en Suecia emite de media 3,6 toneladas, en gran parte porque la electricidad sueca procede sobre todo de la energía hidráulica y nuclear."
-    },
-    source: "gcb",
-    explore: "co2Ratio"
-  },
-  {
-    id: "mat-rank",
-    area: "mat",
-    type: "rank",
-    prompt: {
-      sv: "Vilket livsmedel orsakar störst klimatutsläpp per kilo? Rangordna dem.",
-      en: "Which food causes the most greenhouse gas emissions per kilo? Rank them.",
-      es: "¿Qué alimento genera más emisiones de gases de efecto invernadero por kilo? Ordénalos."
-    },
-    hint: {
-      sv: "Högst utsläpp överst. Globala genomsnitt, från jord till butik.",
-      en: "Highest emissions at the top. Global averages, from farm to shop.",
-      es: "Las mayores emisiones arriba. Medias mundiales, del campo a la tienda."
-    },
-    unit: UNITS.kgCo2e,
-    decimals: 1,
-    items: DATA.pick(DATA.food.items, ["poultry", "tofu", "cheese", "beef", "pork", "lamb"], "kg"),
-    explanation: {
-      sv: "Nötkött från köttdjur ligger i en klass för sig med nästan 100 kilo koldioxidekvivalenter per kilo kött. Det beror främst på att kor rapar ut metan, en kraftfull växthusgas, och att djuren behöver mycket mark. Kyckling ger ungefär en tiondel av det, och tofu drygt tre kilo.",
-      en: "Beef from beef herds is in a class of its own, at almost 100 kilos of CO₂ equivalents per kilo of meat. This is mainly because cows burp methane, a powerful greenhouse gas, and because the animals need a lot of land. Chicken causes about a tenth of that, and tofu just over three kilos.",
-      es: "La carne de vacuno de ganado de carne está en otra categoría, con casi 100 kilos de CO₂ equivalente por kilo de carne. Se debe sobre todo a que las vacas eructan metano, un potente gas de efecto invernadero, y a que los animales necesitan mucha tierra. El pollo genera aproximadamente una décima parte, y el tofu algo más de tres kilos."
-    },
-    source: "owidFood",
-    explore: "foodToggle"
-  },
-  {
-    id: "transport-rank",
-    area: "transport",
-    type: "rank",
-    prompt: {
-      sv: "Rangordna färdsätten efter utsläpp per person och kilometer.",
-      en: "Rank the ways of travelling by emissions per person per kilometre.",
-      es: "Ordena los medios de transporte según sus emisiones por persona y kilómetro."
-    },
-    hint: {
-      sv: "Högst utsläpp överst. Bilen räknas med en person i.",
-      en: "Highest emissions at the top. Cars are counted with one person inside.",
-      es: "Las mayores emisiones arriba. Los coches se cuentan con una sola persona."
-    },
-    unit: UNITS.gCo2e,
-    decimals: 0,
-    items: DATA.pick(DATA.travel.items, ["bus", "rail", "domflight", "ev", "petrol", "moto"]),
-    explanation: {
-      sv: "Inrikesflyg ger mest per kilometer, eftersom start och stigning kräver mycket bränsle och korta flygresor består till stor del av just det. Tåget ger bara ungefär en sjundedel av inrikesflygets utsläpp. Siffrorna bygger på brittisk el; i Sverige, där tåg mest drivs med förnybar el, blir tåget ännu bättre.",
-      en: "Domestic flights emit the most per kilometre, because take-off and climbing use a lot of fuel, and short flights consist largely of exactly that. The train emits only about a seventh of a domestic flight. The figures are based on British electricity; in Sweden, where trains run mostly on renewable electricity, the train does even better.",
-      es: "El vuelo nacional es el que más emite por kilómetro, porque el despegue y el ascenso consumen mucho combustible, y los vuelos cortos consisten en gran parte en eso. El tren emite solo una séptima parte de lo que emite un vuelo nacional. Las cifras se basan en la electricidad británica; en Suecia, donde los trenes funcionan sobre todo con electricidad renovable, el tren sale aún mejor."
-    },
-    source: "owidTravel",
-    explore: "trip"
-  },
-  {
-    id: "halsa-air",
-    area: "halsa",
-    type: "estimate",
-    prompt: {
-      sv: "Hur stor andel av världens befolkning bodde 2019 på platser där luften inte klarade WHO:s riktvärden?",
-      en: "What share of the world’s population lived in places where the air did not meet WHO guidelines in 2019?",
-      es: "¿Qué porcentaje de la población mundial vivía en 2019 en lugares donde el aire no cumplía las directrices de la OMS?"
-    },
-    hint: {
-      sv: "Dra reglaget till din gissning.",
-      en: "Drag the slider to your guess.",
-      es: "Mueve el control deslizante hasta tu respuesta."
-    },
-    min: 0, max: 100, step: 1, answer: 99, unit: UNITS.pct, decimals: 0, tolerance: 50,
-    explanation: {
-      sv: "Hela 99 procent. WHO skärpte sina riktvärden 2021 eftersom forskningen visar att även låga halter av luftföroreningar skadar hälsan. Därför klarar nästan ingen plats på jorden de nya gränserna.",
-      en: "A full 99 per cent. WHO tightened its guidelines in 2021 because research shows that even low levels of air pollution harm health. That is why almost nowhere on Earth meets the new limits.",
-      es: "Nada menos que el 99 %. La OMS endureció sus directrices en 2021 porque la investigación demuestra que incluso niveles bajos de contaminación del aire dañan la salud. Por eso casi ningún lugar del planeta cumple los nuevos límites."
-    },
-    source: "whoAir",
-    explore: "world100"
-  },
-  {
-    id: "klimat-world",
-    area: "klimat",
-    type: "estimate",
-    prompt: {
-      sv: "Hur mycket koldioxid släppte en genomsnittlig världsinvånare ut år 2024?",
-      en: "How much carbon dioxide did the average person in the world emit in 2024?",
-      es: "¿Cuánto dióxido de carbono emitió de media una persona en el mundo en 2024?"
-    },
-    hint: {
-      sv: "Svaret i ton per person och år.",
-      en: "The answer in tonnes per person per year.",
-      es: "La respuesta en toneladas por persona y año."
-    },
-    min: 0, max: 15, step: 0.1, answer: 4.7, unit: UNITS.ton, decimals: 1, tolerance: 6,
-    explanation: {
-      sv: "Världssnittet var 4,7 ton per person. Men snittet döljer stora skillnader: en person i USA släppte ut 14,2 ton, en person i Indien 2,2 ton och en person i Sverige 3,6 ton.",
-      en: "The world average was 4.7 tonnes per person. But the average hides big differences: a person in the USA emitted 14.2 tonnes, a person in India 2.2 tonnes and a person in Sweden 3.6 tonnes.",
-      es: "La media mundial fue de 4,7 toneladas por persona. Pero la media esconde grandes diferencias: una persona en EE. UU. emitió 14,2 toneladas, una en la India 2,2 toneladas y una en Suecia 3,6 toneladas."
-    },
-    source: "gcb",
-    explore: "co2Ratio"
-  },
-  {
-    id: "mat-share",
-    area: "mat",
-    type: "choice",
-    prompt: {
-      sv: "Ungefär hur stor del av världens växthusgasutsläpp kommer från produktionen av mat?",
-      en: "Roughly what share of the world’s greenhouse gas emissions comes from producing food?",
-      es: "¿Aproximadamente qué parte de las emisiones mundiales de gases de efecto invernadero procede de la producción de alimentos?"
-    },
+    id: "kost-land", area: "kost", type: "choice",
+    prompt: { sv: "Vilken typ av kost kräver minst mark?",
+              en: "Which type of diet needs the least land?",
+              es: "¿Qué tipo de dieta necesita menos tierra?" },
     options: [
-      { id: "a", label: { sv: "En tjugondel (5 %)", en: "A twentieth (5%)", es: "Una vigésima parte (5 %)" } },
-      { id: "b", label: { sv: "En tiondel (10 %)",  en: "A tenth (10%)",    es: "Una décima parte (10 %)" } },
-      { id: "c", label: { sv: "En fjärdedel (26 %)", en: "A quarter (26%)", es: "Una cuarta parte (26 %)" } },
-      { id: "d", label: { sv: "Hälften (50 %)",     en: "Half (50%)",       es: "La mitad (50 %)" } }
+      { id: "a", label: { sv: "Kost med nästan bara kött (carnivore)", en: "A diet of almost only meat (carnivore)", es: "Una dieta casi solo de carne (carnívora)" } },
+      { id: "b", label: { sv: "Vegansk kost", en: "Vegan diet", es: "Dieta vegana" } },
+      { id: "c", label: { sv: "Fisk och vilt", en: "Fish and game", es: "Pescado y caza" } },
+      { id: "d", label: { sv: "Blandad kost med kött och växter", en: "Mixed diet with meat and plants", es: "Dieta mixta con carne y vegetales" } }
     ],
-    correct: "c",
+    correct: "b",
     explanation: {
-      sv: "Ungefär en fjärdedel, 26 procent, kommer från maten: djurhållning, odling, förändrad markanvändning som skövling av skog, och transporter och förpackningar. Ungefär en fjärdedel av matens utsläpp kommer dessutom från mat som slängs eller förstörs på vägen.",
-      en: "About a quarter, 26 per cent, comes from food: livestock, crops, land-use change such as deforestation, and transport and packaging. On top of that, about a quarter of food’s emissions come from food that is thrown away or spoiled along the way.",
-      es: "Aproximadamente una cuarta parte, el 26 %, procede de la alimentación: ganadería, cultivos, cambios en el uso del suelo como la deforestación, y transporte y envases. Además, cerca de una cuarta parte de las emisiones de los alimentos procede de comida que se tira o se estropea por el camino."
+      sv: "Vegansk kost. Växter ligger på en lägre trofinivå än djur som äter växter. Om vi äter växterna direkt behövs mindre mark än om vi först ger dem till djur och sedan äter djuren.",
+      en: "A vegan diet. Plants are at a lower trophic level than the animals that eat them. Eating plants directly needs less land than first feeding them to animals and then eating the animals.",
+      es: "La dieta vegana. Las plantas están en un nivel trófico más bajo que los animales que las comen. Comer plantas directamente necesita menos tierra que dárselas primero a los animales y después comer los animales."
     },
-    source: "owidFoodShare",
-    explore: "mealSwap"
+    source: "ugglan", section: "kost.html#mark"
   },
   {
-    id: "transport-trip",
-    area: "transport",
-    type: "estimate",
-    prompt: {
-      sv: "Du ska resa 500 km. Hur många kilo koldioxidekvivalenter sparar du om du tar tåget i stället för ett inrikesflyg?",
-      en: "You are travelling 500 km. How many kilos of CO₂ equivalents do you save by taking the train instead of a domestic flight?",
-      es: "Vas a viajar 500 km. ¿Cuántos kilos de CO₂ equivalente ahorras si tomas el tren en lugar de un vuelo nacional?"
-    },
-    hint: {
-      sv: "Tänk per person.",
-      en: "Think per person.",
-      es: "Piensa por persona."
-    },
-    min: 0, max: 250, step: 5, answer: 105.5, unit: UNITS.kg, decimals: 0, tolerance: 100,
-    explanation: {
-      sv: "Flyget ger 246 gram per kilometer och tåget 35 gram. På 500 km blir det ungefär 123 kilo med flyg mot 18 kilo med tåg, alltså cirka 105 kilo mindre. Det är ungefär lika mycket som att köra bensinbil 62 mil.",
-      en: "The flight emits 246 grams per kilometre and the train 35 grams. Over 500 km that is about 123 kilos by air against 18 kilos by train, around 105 kilos less. That is roughly the same as driving a petrol car 620 km.",
-      es: "El avión emite 246 gramos por kilómetro y el tren 35 gramos. En 500 km son unos 123 kilos en avión frente a 18 kilos en tren, es decir, unos 105 kilos menos. Equivale más o menos a conducir un coche de gasolina 620 km."
-    },
-    source: "owidTravel",
-    explore: "trip"
-  },
-  {
-    id: "halsa-deaths",
-    area: "halsa",
-    type: "choice",
-    prompt: {
-      sv: "Hur många människor dör i förtid varje år på grund av luftföroreningar, utomhus och inomhus tillsammans?",
-      en: "How many people die prematurely each year because of air pollution, outdoor and indoor combined?",
-      es: "¿Cuántas personas mueren prematuramente cada año por la contaminación del aire, exterior e interior juntas?"
-    },
+    id: "kost-protein", area: "kost", type: "choice",
+    prompt: { sv: "Vad är en utmaning med vegansk kost?",
+              en: "What is a challenge with a vegan diet?",
+              es: "¿Cuál es un reto de la dieta vegana?" },
     options: [
-      { id: "a", label: { sv: "670 000",      en: "670,000",     es: "670 000" } },
-      { id: "b", label: { sv: "2,1 miljoner", en: "2.1 million", es: "2,1 millones" } },
-      { id: "c", label: { sv: "6,7 miljoner", en: "6.7 million", es: "6,7 millones" } },
-      { id: "d", label: { sv: "21 miljoner",  en: "21 million",  es: "21 millones" } }
-    ],
-    correct: "c",
-    explanation: {
-      sv: "WHO uppskattar att luftföroreningar tillsammans orsakar 6,7 miljoner förtida dödsfall per år. Utomhusluften stod ensam för 4,2 miljoner år 2019, och 89 procent av dem inträffade i låg- och medelinkomstländer. Inomhusluft från matlagning över öppen eld är en stor orsak i många fattiga hem.",
-      en: "WHO estimates that air pollution together causes 6.7 million premature deaths a year. Outdoor air alone accounted for 4.2 million in 2019, and 89 per cent of those occurred in low- and middle-income countries. Indoor air from cooking over open fires is a major cause in many poor homes.",
-      es: "La OMS calcula que la contaminación del aire causa en total 6,7 millones de muertes prematuras al año. Solo el aire exterior causó 4,2 millones en 2019, y el 89 % de ellas se produjo en países de ingresos bajos y medianos. El aire interior contaminado por cocinar con fuego abierto es una causa importante en muchos hogares pobres."
-    },
-    source: "whoAir",
-    explore: "world100"
-  },
-  {
-    id: "klimat-total",
-    area: "klimat",
-    type: "choice",
-    prompt: {
-      sv: "Vilket land släppte ut mest koldioxid totalt år 2024?",
-      en: "Which country emitted the most carbon dioxide in total in 2024?",
-      es: "¿Qué país emitió más dióxido de carbono en total en 2024?"
-    },
-    options: [
-      { id: "china", label: { sv: "Kina",   en: "China", es: "China" },   value: 12.3 },
-      { id: "usa",   label: { sv: "USA",    en: "USA",   es: "EE. UU." }, value: 4.9 },
-      { id: "india", label: { sv: "Indien", en: "India", es: "India" },   value: 3.2 },
-      { id: "qatar", label: { sv: "Qatar",  en: "Qatar", es: "Catar" },   value: 0.12 }
-    ],
-    unit: UNITS.bTon,
-    decimals: 1,
-    correct: "china",
-    explanation: {
-      sv: "Kina släppte ut 12,3 miljarder ton, ungefär en tredjedel av världens alla utsläpp. Men Kina har 1,4 miljarder invånare, så per person är utsläppen lägre än i USA. Det är därför det spelar roll om man jämför totalt eller per person.",
-      en: "China emitted 12.3 billion tonnes, about a third of all the world’s emissions. But China has 1.4 billion inhabitants, so per person its emissions are lower than in the USA. That is why it matters whether you compare totals or emissions per person.",
-      es: "China emitió 12,3 mil millones de toneladas, aproximadamente un tercio de todas las emisiones del mundo. Pero China tiene 1400 millones de habitantes, así que por persona emite menos que EE. UU. Por eso importa si se comparan los totales o las emisiones por persona."
-    },
-    source: "gcb",
-    explore: "co2Ratio"
-  },
-  {
-    id: "klimat-china",
-    area: "klimat",
-    type: "estimate",
-    prompt: {
-      sv: "År 1990 släppte en person i Kina ut 2,2 ton koldioxid. Hur mycket var det år 2022?",
-      en: "In 1990, a person in China emitted 2.2 tonnes of carbon dioxide. How much was it in 2022?",
-      es: "En 1990, una persona en China emitía 2,2 toneladas de dióxido de carbono. ¿Cuánto emitía en 2022?"
-    },
-    hint: {
-      sv: "Ton per person och år. Spela sedan upp diagrammet och se resan.",
-      en: "Tonnes per person per year. Then play the chart and watch the journey.",
-      es: "Toneladas por persona y año. Después, reproduce el gráfico y mira el recorrido."
-    },
-    min: 0, max: 15, step: 0.1, answer: 8.2, unit: UNITS.ton, decimals: 1, tolerance: 6,
-    explanation: {
-      sv: "8,2 ton, nästan fyra gånger så mycket. Under samma tid blev kineserna i genomsnitt mer än sex gånger rikare, och hundratals miljoner människor lämnade fattigdomen. Det mesta av energin kom från kol. I dag släpper en person i Kina ut mer än en genomsnittlig person i EU.",
-      en: "8.2 tonnes, almost four times as much. Over the same period, people in China became more than six times richer on average, and hundreds of millions left poverty. Most of the energy came from coal. Today a person in China emits more than the average person in the EU.",
-      es: "8,2 toneladas, casi cuatro veces más. En el mismo periodo, la población china se volvió de media más de seis veces más rica, y cientos de millones de personas salieron de la pobreza. La mayor parte de la energía procedía del carbón. Hoy una persona en China emite más que una persona media de la UE."
-    },
-    source: "owidTime",
-    explore: "bubbles",
-    track: ["CHN", "IND", "SWE"]
-  },
-  {
-    id: "mat-chocolate",
-    area: "mat",
-    type: "choice",
-    prompt: {
-      sv: "Vilken av de här varorna har högst klimatavtryck per kilo?",
-      en: "Which of these products has the largest carbon footprint per kilo?",
-      es: "¿Cuál de estos productos tiene mayor huella de carbono por kilo?"
-    },
-    options: [
-      { id: "cheese",    label: { sv: "Ost",          en: "Cheese",         es: "Queso" },           value: 23.88 },
-      { id: "chocolate", label: { sv: "Mörk choklad", en: "Dark chocolate", es: "Chocolate negro" }, value: 46.65 },
-      { id: "pork",      label: { sv: "Fläskkött",    en: "Pork",           es: "Cerdo" },           value: 12.31 },
-      { id: "coffee",    label: { sv: "Kaffe",        en: "Coffee",         es: "Café" },            value: 28.53 }
-    ],
-    unit: UNITS.kgPerKg,
-    decimals: 1,
-    correct: "chocolate",
-    explanation: {
-      sv: "Mörk choklad, med nästan 47 kilo per kilo. En stor del kommer från att regnskog huggs ned för att ge plats åt kakaoodlingar. Kaffe har en liknande förklaring. Men vi äter mycket mindre choklad än kött, så för de flesta påverkar köttet klimatet mer.",
-      en: "Dark chocolate, at almost 47 kilos per kilo. Much of it comes from rainforest being cleared to make way for cocoa plantations. Coffee has a similar explanation. But we eat far less chocolate than meat, so for most people meat affects the climate more.",
-      es: "El chocolate negro, con casi 47 kilos por kilo. Gran parte se debe a que se tala selva tropical para hacer sitio a plantaciones de cacao. El café tiene una explicación parecida. Pero comemos mucho menos chocolate que carne, así que para la mayoría la carne influye más en el clima."
-    },
-    source: "owidFood",
-    explore: "foodToggle"
-  },
-  {
-    id: "transport-share",
-    area: "transport",
-    type: "choice",
-    prompt: {
-      sv: "Två personer som ska till samma ställe samåker i en bensinbil i stället för att köra var sin bil. Vad händer med utsläppen per person?",
-      en: "Two people going to the same place share one petrol car instead of driving one each. What happens to the emissions per person?",
-      es: "Dos personas que van al mismo sitio comparten un coche de gasolina en lugar de ir cada una en el suyo. ¿Qué pasa con las emisiones por persona?"
-    },
-    options: [
-      { id: "a", label: { sv: "Ingen skillnad",          en: "No difference",       es: "No cambian" } },
-      { id: "b", label: { sv: "Minskar med cirka 10 %",  en: "Fall by about 10%",   es: "Bajan un 10 % aprox." } },
-      { id: "c", label: { sv: "Halveras ungefär",        en: "Roughly halve",       es: "Se reducen a la mitad, aprox." } },
-      { id: "d", label: { sv: "Minskar med 90 %",        en: "Fall by 90%",         es: "Bajan un 90 %" } }
-    ],
-    correct: "c",
-    explanation: {
-      sv: "Bilen släpper ut ungefär lika mycket oavsett om en eller två sitter i den, så utsläppen per person halveras ungefär: från 170 till 85 gram per kilometer. Med fyra personer i bilen blir det till och med lägre per person än med en genomsnittlig buss.",
-      en: "The car emits about the same whether one or two people are in it, so the emissions per person roughly halve: from 170 to 85 grams per kilometre. With four people in the car, it is even lower per person than an average bus.",
-      es: "El coche emite más o menos lo mismo vayan una o dos personas, así que las emisiones por persona se reducen aproximadamente a la mitad: de 170 a 85 gramos por kilómetro. Con cuatro personas en el coche, incluso son menores por persona que en un autobús medio."
-    },
-    source: "owidTravel",
-    explore: "trip"
-  },
-  {
-    id: "klimat-sweden",
-    area: "klimat",
-    type: "choice",
-    prompt: {
-      sv: "Mellan 1990 och 2022 blev svenskarna i genomsnitt 68 % rikare (BNP per person). Vad hände med koldioxidutsläppen per person?",
-      en: "Between 1990 and 2022, people in Sweden became 68% richer on average (GDP per person). What happened to carbon dioxide emissions per person?",
-      es: "Entre 1990 y 2022, la población sueca se volvió de media un 68 % más rica (PIB por persona). ¿Qué pasó con las emisiones de dióxido de carbono por persona?"
-    },
-    options: [
-      { id: "a", label: { sv: "De ökade ungefär lika mycket", en: "They rose by about the same", es: "Subieron más o menos lo mismo" } },
-      { id: "b", label: { sv: "De ökade lite",                en: "They rose a little",          es: "Subieron un poco" } },
-      { id: "c", label: { sv: "De var ungefär oförändrade",   en: "They stayed about the same",  es: "Se mantuvieron más o menos igual" } },
-      { id: "d", label: { sv: "De minskade till ungefär hälften", en: "They fell to about half", es: "Bajaron aproximadamente a la mitad" } }
+      { id: "a", label: { sv: "Att få i sig tillräckligt med fibrer", en: "Getting enough fibre", es: "Tomar suficiente fibra" } },
+      { id: "b", label: { sv: "Att få i sig tillräckligt med fett", en: "Getting enough fat", es: "Tomar suficiente grasa" } },
+      { id: "c", label: { sv: "Att få i sig alla sockerarter", en: "Getting all types of sugar", es: "Tomar todos los tipos de azúcar" } },
+      { id: "d", label: { sv: "Brist på vissa aminosyror", en: "A lack of certain amino acids", es: "La falta de ciertos aminoácidos" } }
     ],
     correct: "d",
     explanation: {
-      sv: "De nästan halverades, från 6,7 till 3,5 ton per person. Sverige blev rikare samtidigt som utsläppen minskade, bland annat för att uppvärmningen av hus gick över från olja till fjärrvärme med biobränslen, och till el. Spela upp diagrammet och följ Sverige: bubblan rör sig åt höger men nedåt.",
-      en: "They almost halved, from 6.7 to 3.5 tonnes per person. Sweden got richer while emissions fell, partly because home heating switched from oil to district heating with biofuels, and to electricity. Play the chart and follow Sweden: the bubble moves right but down.",
-      es: "Casi se redujeron a la mitad, de 6,7 a 3,5 toneladas por persona. Suecia se enriqueció mientras sus emisiones bajaban, en parte porque la calefacción de las viviendas pasó del petróleo a redes de calefacción urbana con biocombustibles, y a la electricidad. Reproduce el gráfico y sigue a Suecia: la burbuja va hacia la derecha, pero hacia abajo."
+      sv: "Brist på vissa aminosyror. Många veganska proteinkällor innehåller för lite av någon av de essentiella aminosyrorna. Därför är det bra att kombinera dem, till exempel baljväxter med spannmål.",
+      en: "A lack of certain amino acids. Many vegan protein sources contain too little of one of the essential amino acids. That is why it helps to combine them, for example pulses with grains.",
+      es: "La falta de ciertos aminoácidos. Muchas fuentes de proteína vegana tienen muy poco de alguno de los aminoácidos esenciales. Por eso conviene combinarlas, por ejemplo legumbres con cereales."
     },
-    source: "owidTime",
-    explore: "bubbles",
-    track: ["SWE", "USA", "GBR"]
+    source: "slvFull", section: "kost.html#protein"
   },
   {
-    id: "halsa-water",
-    area: "halsa",
-    type: "estimate",
-    prompt: {
-      sv: "Hur stor andel av världens befolkning hade tillgång till säkert dricksvatten år 2024?",
-      en: "What share of the world’s population had access to safe drinking water in 2024?",
-      es: "¿Qué porcentaje de la población mundial tenía acceso a agua potable segura en 2024?"
-    },
-    hint: {
-      sv: "Säkert betyder rent, hemma och tillgängligt när man behöver det.",
-      en: "Safe means clean, at home and available when needed.",
-      es: "Segura significa limpia, en casa y disponible cuando se necesita."
-    },
-    min: 0, max: 100, step: 1, answer: 74, unit: UNITS.pct, decimals: 0, tolerance: 40,
+    id: "kost-monokultur", area: "kost", type: "choice",
+    prompt: { sv: "Vad stämmer om jordbruk med monokultur, där man bara odlar en gröda på stora ytor?",
+              en: "What is true about monoculture farming, where only one crop is grown over large areas?",
+              es: "¿Qué es cierto sobre el monocultivo, en el que se cultiva un solo producto en grandes superficies?" },
+    options: [
+      { id: "a", label: { sv: "Det är bra för fåglar", en: "It is good for birds", es: "Es bueno para las aves" } },
+      { id: "b", label: { sv: "Det är bra för den biologiska mångfalden", en: "It is good for biodiversity", es: "Es bueno para la biodiversidad" } },
+      { id: "c", label: { sv: "Det är dåligt, eftersom det kräver mer mark", en: "It is bad, because it needs more land", es: "Es malo, porque necesita más tierra" } },
+      { id: "d", label: { sv: "Det är dåligt för pollinatörer", en: "It is bad for pollinators", es: "Es malo para los polinizadores" } }
+    ],
+    correct: "d",
     explanation: {
-      sv: "74 procent, upp från 68 procent år 2015. Det betyder att 2,1 miljarder människor, ungefär var fjärde, fortfarande saknar säkert dricksvatten. 106 miljoner dricker vatten direkt från sjöar, floder eller diken utan rening.",
-      en: "74 per cent, up from 68 per cent in 2015. That means 2.1 billion people, about one in four, still lack safe drinking water. 106 million drink water straight from lakes, rivers or ditches without treatment.",
-      es: "El 74 %, frente al 68 % de 2015. Eso significa que 2100 millones de personas, aproximadamente una de cada cuatro, siguen sin agua potable segura. 106 millones beben agua directamente de lagos, ríos o acequias sin tratar."
+      sv: "Det är dåligt för pollinatörer. Bin behöver en varierad kost, precis som vi. Om ett bisamhälle bara har en enda gröda omkring sig hittar bina inte tillräckligt varierad mat.",
+      en: "It is bad for pollinators. Bees need a varied diet, just like us. If a bee colony is surrounded by a single crop, the bees cannot find varied enough food.",
+      es: "Es malo para los polinizadores. Las abejas necesitan una dieta variada, igual que nosotros. Si una colmena está rodeada de un solo cultivo, las abejas no encuentran comida lo bastante variada."
     },
-    source: "jmp",
-    explore: "world100"
+    source: "nvPollinator", section: "kost.html#mangfald"
+  },
+  {
+    id: "kost-lokalt", area: "kost", type: "choice",
+    prompt: { sv: "Vad kan vi göra för att maten ska behöva transporteras mindre?",
+              en: "What can we do so that food needs less transport?",
+              es: "¿Qué podemos hacer para que la comida necesite menos transporte?" },
+    options: [
+      { id: "a", label: { sv: "Köpa mat som odlats i Sverige", en: "Buy food grown in Sweden", es: "Comprar comida cultivada en Suecia" } },
+      { id: "b", label: { sv: "Köpa ekologiskt", en: "Buy organic", es: "Comprar ecológico" } },
+      { id: "c", label: { sv: "Köpa veganskt", en: "Buy vegan", es: "Comprar vegano" } },
+      { id: "d", label: { sv: "Köpa fisk", en: "Buy fish", es: "Comprar pescado" } }
+    ],
+    correct: "a",
+    explanation: {
+      sv: "Köpa mat som odlats i Sverige. Mat som odlas nära behöver inte fraktas lika långt som till exempel mat från Sydamerika. Det kräver att vi odlar det som passar vårt klimat.",
+      en: "Buy food grown in Sweden. Food grown nearby does not have to travel as far as, for example, food from South America. This means growing what suits our climate.",
+      es: "Comprar comida cultivada en Suecia. La comida cultivada cerca no tiene que viajar tanto como, por ejemplo, la de Sudamérica. Para ello hay que cultivar lo que se adapta a nuestro clima."
+    },
+    // Hermans text anger ingen källa för detta. "Läs mer" leder till avsnittet på sidan Kost.
+    source: null, section: "kost.html#lokalt"
+  },
+
+  /* ------------------------------ ENERGI (Andi) ------------------------------ */
+  {
+    id: "energi-fornybar", area: "energi", type: "choice",
+    prompt: { sv: "Vad är förnybar energi?", en: "What is renewable energy?", es: "¿Qué es la energía renovable?" },
+    options: [
+      { id: "a", label: { sv: "Energi från fossila bränslen", en: "Energy from fossil fuels", es: "Energía de combustibles fósiles" } },
+      { id: "b", label: { sv: "En evighetsmaskin som inte behöver tillförd energi", en: "A perpetual motion machine that needs no energy input", es: "Una máquina de movimiento perpetuo que no necesita energía" } },
+      { id: "c", label: { sv: "Energi från naturliga källor som hela tiden förnyas", en: "Energy from natural sources that are constantly renewed", es: "Energía de fuentes naturales que se renuevan constantemente" } },
+      { id: "d", label: { sv: "Elektricitet", en: "Electricity", es: "Electricidad" } }
+    ],
+    correct: "c",
+    explanation: {
+      sv: "Förnybar energi kommer från naturliga källor som hela tiden förnyas, som sol, vind och vatten. Den tar inte slut, till skillnad från kol, olja och gas.",
+      en: "Renewable energy comes from natural sources that are constantly renewed, such as sun, wind and water. It does not run out, unlike coal, oil and gas.",
+      es: "La energía renovable procede de fuentes naturales que se renuevan constantemente, como el sol, el viento y el agua. No se agota, a diferencia del carbón, el petróleo y el gas."
+    },
+    source: "vattenfall", section: "energi.html#fornybar"
+  },
+  {
+    id: "energi-karnkraft", area: "energi", type: "choice",
+    prompt: { sv: "Vilken av de här energikällorna är inte förnybar?",
+              en: "Which of these energy sources is not renewable?",
+              es: "¿Cuál de estas fuentes de energía no es renovable?" },
+    options: [
+      { id: "a", label: { sv: "Solkraft", en: "Solar power", es: "Energía solar" } },
+      { id: "b", label: { sv: "Kärnkraft", en: "Nuclear power", es: "Energía nuclear" } },
+      { id: "c", label: { sv: "Vindkraft", en: "Wind power", es: "Energía eólica" } },
+      { id: "d", label: { sv: "Vattenkraft", en: "Hydropower", es: "Energía hidráulica" } }
+    ],
+    correct: "b",
+    explanation: {
+      sv: "Kärnkraft. Den ger nästan inga utsläpp av växthusgaser och räknas därför som fossilfri. Men uran är en ändlig resurs, så kärnkraft är inte förnybar.",
+      en: "Nuclear power. It causes almost no greenhouse gas emissions and is therefore counted as fossil-free. But uranium is a finite resource, so nuclear power is not renewable.",
+      es: "La energía nuclear. Casi no emite gases de efecto invernadero y por eso se considera libre de fósiles. Pero el uranio es un recurso limitado, así que la energía nuclear no es renovable."
+    },
+    source: "vattenfall", section: "energi.html#fornybar"
+  },
+  {
+    id: "energi-sektorer", area: "energi", type: "rank", order: "desc",
+    prompt: { sv: "Rangordna sektorerna efter hur mycket växthusgaser de släppte ut i världen 2023.",
+              en: "Rank the sectors by how much greenhouse gas they emitted worldwide in 2023.",
+              es: "Ordena los sectores según cuántos gases de efecto invernadero emitieron en el mundo en 2023." },
+    hint: { sv: "Högst utsläpp överst. Dra raderna eller använd pilknapparna.",
+            en: "Highest emissions at the top. Drag the rows or use the arrow buttons.",
+            es: "Las mayores emisiones arriba. Arrastra las filas o usa los botones de flecha." },
+    unit: { sv: "miljarder ton", en: "billion tonnes", es: "mil millones de t" }, decimals: 1,
+    items: "sectorsRank", // fylls i nedan från DATA.charts.sectors
+    explanation: {
+      sv: "El och värme släpper ut mest, 17 miljarder ton. Det är dubbelt så mycket som alla transporter. Därför är det så viktigt att el och värme kommer från förnybara källor.",
+      en: "Electricity and heat emit the most, 17 billion tonnes. That is twice as much as all transport. This is why it matters so much that electricity and heat come from renewable sources.",
+      es: "La electricidad y el calor son los que más emiten, 17 mil millones de toneladas. Es el doble que todo el transporte. Por eso es tan importante que la electricidad y el calor procedan de fuentes renovables."
+    },
+    source: "owidSector", section: "energi.html#utslapp"
+  },
+  {
+    id: "energi-vatten", area: "energi", type: "choice",
+    prompt: { sv: "Ungefär hur stor del av Sveriges el kommer från vattenkraft?",
+              en: "Roughly how much of Sweden’s electricity comes from hydropower?",
+              es: "¿Aproximadamente qué parte de la electricidad de Suecia procede de la energía hidráulica?" },
+    options: [
+      { id: "a", label: { sv: "5–10 procent", en: "5–10 per cent", es: "Entre el 5 y el 10 %" } },
+      { id: "b", label: { sv: "30–45 procent", en: "30–45 per cent", es: "Entre el 30 y el 45 %" } },
+      { id: "c", label: { sv: "70–80 procent", en: "70–80 per cent", es: "Entre el 70 y el 80 %" } },
+      { id: "d", label: { sv: "Nästan all el", en: "Almost all electricity", es: "Casi toda la electricidad" } }
+    ],
+    correct: "b",
+    explanation: {
+      sv: "Mellan 30 och 45 procent, beroende på hur mycket det regnar och snöar under året. Vattenkraften använder vattnets kretslopp: vatten som rinner genom en damm driver turbiner som gör el.",
+      en: "Between 30 and 45 per cent, depending on how much rain and snow falls during the year. Hydropower uses the water cycle: water flowing through a dam drives turbines that make electricity.",
+      es: "Entre el 30 y el 45 %, según cuánto llueva y nieve durante el año. La energía hidráulica usa el ciclo del agua: el agua que pasa por una presa mueve turbinas que producen electricidad."
+    },
+    source: "nsfVatten", section: "energi.html#vattenkraft"
+  },
+
+  /* ---------------------------- TRANSPORT (Minh) ---------------------------- */
+  {
+    id: "transport-andel", area: "transport", type: "choice",
+    prompt: { sv: "Ungefär hur stor del av Sveriges utsläpp av växthusgaser kommer från transporter?",
+              en: "Roughly what share of Sweden’s greenhouse gas emissions comes from transport?",
+              es: "¿Aproximadamente qué parte de las emisiones de gases de efecto invernadero de Suecia procede del transporte?" },
+    options: [
+      { id: "a", label: { sv: "En tjugondel", en: "A twentieth", es: "Una vigésima parte" } },
+      { id: "b", label: { sv: "En tiondel", en: "A tenth", es: "Una décima parte" } },
+      { id: "c", label: { sv: "En tredjedel", en: "A third", es: "Un tercio" } },
+      { id: "d", label: { sv: "Hälften", en: "Half", es: "La mitad" } }
+    ],
+    correct: "c",
+    explanation: {
+      sv: "Ungefär en tredjedel. Transporter är en av de största källorna till utsläpp. Utsläppen minskade med 4 procent 2025 jämfört med 2024. Målet är minst 70 procent lägre utsläpp 2030 än 2010.",
+      en: "About a third. Transport is one of the largest sources of emissions. Emissions fell by 4 per cent in 2025 compared with 2024. The target is at least 70 per cent lower emissions in 2030 than in 2010.",
+      es: "Aproximadamente un tercio. El transporte es una de las mayores fuentes de emisiones. Las emisiones bajaron un 4 % en 2025 respecto a 2024. La meta es reducirlas al menos un 70 % en 2030 respecto a 2010."
+    },
+    source: "nvTransport", section: "transport.html#utslapp",
+    chart: { items: "transportMt", unit: { sv: "Mt CO₂e", en: "Mt CO₂e", es: "Mt CO₂e" }, decimals: 1 }
+  },
+  {
+    id: "transport-rank", area: "transport", type: "rank", order: "asc",
+    prompt: { sv: "Sortera från lägst till högst utsläpp per personkilometer.",
+              en: "Sort from lowest to highest emissions per passenger-kilometre.",
+              es: "Ordena de menos a más emisiones por pasajero-kilómetro." },
+    hint: { sv: "Lägst utsläpp överst. Skånetrafikens siffror.",
+            en: "Lowest emissions at the top. Figures from Skånetrafiken.",
+            es: "Las menores emisiones arriba. Datos de Skånetrafiken." },
+    unit: { sv: "g CO₂e", en: "g CO₂e", es: "g CO₂e" }, decimals: 0,
+    items: [
+      { id: "car",  label: { sv: "Bil", en: "Car", es: "Coche" }, value: 138 },
+      { id: "rail", label: { sv: "Tåg", en: "Train", es: "Tren" }, value: 1 },
+      { id: "skt",  label: { sv: "Skånetrafikens resor i genomsnitt", en: "Skånetrafiken trips on average", es: "Viajes de Skånetrafiken de media" }, value: 5 }
+    ],
+    explanation: {
+      sv: "Tåg 1 gram, Skånetrafiken 5 gram och bil 138 gram per personkilometer. Ett fullt fordon delar utsläppen på många passagerare. Bilens siffra är Skånetrafikens egen beräkning med 1,3 personer per bil.",
+      en: "Train 1 gram, Skånetrafiken 5 grams and car 138 grams per passenger-kilometre. A full vehicle shares its emissions among many passengers. The car figure is Skånetrafiken’s own estimate with 1.3 people per car.",
+      es: "Tren 1 gramo, Skånetrafiken 5 gramos y coche 138 gramos por pasajero-kilómetro. Un vehículo lleno reparte sus emisiones entre muchos pasajeros. La cifra del coche es un cálculo de Skånetrafiken con 1,3 personas por coche."
+    },
+    source: "skanetrafiken", section: "transport.html#kollektivtrafik"
+  },
+  {
+    id: "transport-gods", area: "transport", type: "choice",
+    prompt: { sv: "Hur stor del av godstransporterna i Sverige gick med lastbil 2025?",
+              en: "How much of Sweden’s freight transport went by truck in 2025?",
+              es: "¿Qué parte del transporte de mercancías de Suecia se hizo en camión en 2025?" },
+    options: [
+      { id: "a", label: { sv: "Ungefär en tiondel", en: "About a tenth", es: "Aproximadamente una décima parte" } },
+      { id: "b", label: { sv: "Ungefär en fjärdedel", en: "About a quarter", es: "Aproximadamente una cuarta parte" } },
+      { id: "c", label: { sv: "Drygt hälften", en: "Just over half", es: "Algo más de la mitad" } },
+      { id: "d", label: { sv: "Nästan allt", en: "Almost all", es: "Casi todo" } }
+    ],
+    correct: "c",
+    explanation: {
+      sv: "Drygt hälften: lastbil 52,5 procent, sjöfart 27 procent och järnväg 20,5 procent av 98,8 miljarder tonkilometer. Eftersom lastbilen dominerar finns mycket att vinna på att flytta gods till järnväg och sjöfart.",
+      en: "Just over half: truck 52.5 per cent, shipping 27 per cent and rail 20.5 per cent of 98.8 billion tonne-kilometres. Because trucks dominate, much can be gained by moving freight to rail and shipping.",
+      es: "Algo más de la mitad: camión 52,5 %, transporte marítimo 27 % y ferrocarril 20,5 % de 98 800 millones de toneladas-kilómetro. Como domina el camión, se puede ganar mucho pasando mercancías al tren y al barco."
+    },
+    source: "trafaArbete", section: "transport.html#gods",
+    chart: { items: "freight", unit: "%", decimals: 1 }
+  },
+  {
+    id: "transport-vatgas", area: "transport", type: "choice",
+    prompt: { sv: "När är vätgas klimatsmart?", en: "When is hydrogen climate-smart?", es: "¿Cuándo es el hidrógeno respetuoso con el clima?" },
+    options: [
+      { id: "a", label: { sv: "Alltid, eftersom det bara blir vatten", en: "Always, because it only turns into water", es: "Siempre, porque solo se convierte en agua" } },
+      { id: "b", label: { sv: "Bara om den tillverkas med förnybar el", en: "Only if it is made with renewable electricity", es: "Solo si se produce con electricidad renovable" } },
+      { id: "c", label: { sv: "Bara om den fraktas med lastbil", en: "Only if it is transported by truck", es: "Solo si se transporta en camión" } },
+      { id: "d", label: { sv: "Aldrig", en: "Never", es: "Nunca" } }
+    ],
+    correct: "b",
+    explanation: {
+      sv: "Bara om den tillverkas med förnybar el. Utsläppen uppstår när vätgasen tillverkas, inte när den används. Grå vätgas görs av naturgas och ger 9–12 kilo koldioxid per kilo vätgas. Grön vätgas görs med förnybar el.",
+      en: "Only if it is made with renewable electricity. The emissions happen when hydrogen is made, not when it is used. Grey hydrogen is made from natural gas and gives 9–12 kilos of carbon dioxide per kilo of hydrogen. Green hydrogen is made with renewable electricity.",
+      es: "Solo si se produce con electricidad renovable. Las emisiones se producen al fabricar el hidrógeno, no al usarlo. El hidrógeno gris se hace con gas natural y emite entre 9 y 12 kilos de dióxido de carbono por kilo de hidrógeno. El verde se hace con electricidad renovable."
+    },
+    source: "volvo", section: "transport.html#vatgas"
+  },
+
+  /* ------------------------------ SOCIAL (Chris) ------------------------------ */
+  {
+    id: "social-fattigdom", area: "social", type: "choice",
+    prompt: { sv: "Ungefär hur stor del av världens befolkning lever i extrem fattigdom, på under 3 dollar om dagen, år 2026?",
+              en: "Roughly what share of the world’s population lives in extreme poverty, on under 3 dollars a day, in 2026?",
+              es: "¿Aproximadamente qué parte de la población mundial vive en pobreza extrema, con menos de 3 dólares al día, en 2026?" },
+    options: [
+      { id: "a", label: { sv: "Ungefär 1 procent", en: "About 1 per cent", es: "Alrededor del 1 %" } },
+      { id: "b", label: { sv: "Ungefär 10 procent", en: "About 10 per cent", es: "Alrededor del 10 %" } },
+      { id: "c", label: { sv: "Ungefär 25 procent", en: "About 25 per cent", es: "Alrededor del 25 %" } },
+      { id: "d", label: { sv: "Ungefär 50 procent", en: "About 50 per cent", es: "Alrededor del 50 %" } }
+    ],
+    correct: "b",
+    explanation: {
+      sv: "Ungefär 10 procent, eller 826 miljoner människor. År 1990 levde cirka 2,3 miljarder i extrem fattigdom. Spela upp diagrammet och se hur länderna har blivit rikare och friskare sedan 1800.",
+      en: "About 10 per cent, or 826 million people. In 1990, about 2.3 billion lived in extreme poverty. Play the chart and watch countries grow richer and healthier since 1800.",
+      es: "Alrededor del 10 %, es decir, 826 millones de personas. En 1990, unos 2300 millones vivían en pobreza extrema. Reproduce el gráfico y mira cómo los países se han vuelto más ricos y sanos desde 1800."
+    },
+    source: "unSdg2026", section: "social.html#jamlikhet",
+    bubbles: { set: "lex", track: ["SWE", "CHN", "IND", "NGA"] }
+  },
+  {
+    id: "social-val", area: "social", type: "rank", order: "desc",
+    prompt: { sv: "Rangordna grupperna efter hur stor andel som röstade i riksdagsvalet 2022.",
+              en: "Rank the groups by what share of them voted in the 2022 Swedish general election.",
+              es: "Ordena los grupos según qué parte de ellos votó en las elecciones generales suecas de 2022." },
+    hint: { sv: "Högst valdeltagande överst.", en: "Highest turnout at the top.", es: "La mayor participación arriba." },
+    unit: "%", decimals: 0,
+    items: [
+      { id: "post",   label: { sv: "Eftergymnasial utbildning", en: "Post-secondary education", es: "Estudios postsecundarios" }, value: 93 },
+      { id: "dom",    label: { sv: "Inrikes födda", en: "Born in Sweden", es: "Nacidos en Suecia" }, value: 89 },
+      { id: "dis",    label: { sv: "Personer med funktionsnedsättning", en: "People with a disability", es: "Personas con discapacidad" }, value: 76 },
+      { id: "pre",    label: { sv: "Förgymnasial utbildning", en: "Compulsory schooling only", es: "Solo educación obligatoria" }, value: 74 },
+      { id: "for",    label: { sv: "Utrikes födda", en: "Born abroad", es: "Nacidos en el extranjero" }, value: 67 }
+    ],
+    explanation: {
+      sv: "Valdeltagandet skiljer sig mycket mellan grupper: från 93 procent bland personer med eftergymnasial utbildning till 67 procent bland utrikes födda. När vissa grupper röstar mindre blir deras behov mindre synliga i politiken.",
+      en: "Turnout varies a lot between groups: from 93 per cent among people with post-secondary education to 67 per cent among people born abroad. When some groups vote less, their needs become less visible in politics.",
+      es: "La participación varía mucho entre grupos: del 93 % entre quienes tienen estudios postsecundarios al 67 % entre los nacidos en el extranjero. Cuando algunos grupos votan menos, sus necesidades se ven menos en la política."
+    },
+    source: "scbVal2022", section: "social.html#delaktighet"
+  },
+  {
+    id: "social-van", area: "social", type: "choice",
+    prompt: { sv: "Ungefär hur många svenskar saknar en nära vän?",
+              en: "Roughly how many people in Sweden lack a close friend?",
+              es: "¿Aproximadamente cuántas personas en Suecia no tienen un amigo cercano?" },
+    options: [
+      { id: "a", label: { sv: "Cirka 7 000", en: "About 7,000", es: "Unas 7000" } },
+      { id: "b", label: { sv: "Cirka 70 000", en: "About 70,000", es: "Unas 70 000" } },
+      { id: "c", label: { sv: "Över 700 000", en: "Over 700,000", es: "Más de 700 000" } },
+      { id: "d", label: { sv: "Cirka 7 miljoner", en: "About 7 million", es: "Unos 7 millones" } }
+    ],
+    correct: "c",
+    explanation: {
+      sv: "Över 700 000. Ensamhet är vanligast bland unga och äldre, ensamboende, personer med funktionsnedsättning, sjukskrivna och arbetslösa. Sverige fick sin första nationella strategi mot ensamhet 2025.",
+      en: "Over 700,000. Loneliness is most common among young and older people, people living alone, people with disabilities, people on sick leave and the unemployed. Sweden got its first national strategy against loneliness in 2025.",
+      es: "Más de 700 000. La soledad es más común entre jóvenes y mayores, personas que viven solas, personas con discapacidad, de baja por enfermedad o en paro. Suecia tuvo su primera estrategia nacional contra la soledad en 2025."
+    },
+    source: "fhmEnsamhet", section: "social.html#sammanhallning"
+  },
+  {
+    id: "social-polis", area: "social", type: "choice",
+    prompt: { sv: "Hur har förtroendet för polisen förändrats sedan 2017?",
+              en: "How has trust in the police changed since 2017?",
+              es: "¿Cómo ha cambiado la confianza en la policía desde 2017?" },
+    options: [
+      { id: "a", label: { sv: "Det har sjunkit från 65 till 42 procent", en: "It has fallen from 65 to 42 per cent", es: "Ha bajado del 65 al 42 %" } },
+      { id: "b", label: { sv: "Det har ökat från 42 till 65 procent", en: "It has risen from 42 to 65 per cent", es: "Ha subido del 42 al 65 %" } },
+      { id: "c", label: { sv: "Det är oförändrat, runt 50 procent", en: "It is unchanged, around 50 per cent", es: "No ha cambiado, alrededor del 50 %" } },
+      { id: "d", label: { sv: "Det har ökat från 20 till 30 procent", en: "It has risen from 20 to 30 per cent", es: "Ha subido del 20 al 30 %" } }
+    ],
+    correct: "b",
+    explanation: {
+      sv: "Det har ökat från 42 till 65 procent. Samtidigt känner sig var fjärde svensk otrygg ute sent på kvällen i sitt eget bostadsområde. Den upplevda tryggheten följer inte alltid den faktiska brottsligheten.",
+      en: "It has risen from 42 to 65 per cent. At the same time, one in four people in Sweden feels unsafe out late in the evening in their own neighbourhood. How safe people feel does not always follow actual crime.",
+      es: "Ha subido del 42 al 65 %. Al mismo tiempo, una de cada cuatro personas en Suecia se siente insegura al salir tarde por la noche en su propio barrio. La seguridad que se siente no siempre sigue a la delincuencia real."
+    },
+    source: "polisen2026", section: "social.html#trygghet",
+    line: { points: "policeTrust", unit: "%", min: 30, max: 70, step: 10 }
   }
 ];
+
+/* Rangordningsfrågan om sektorer: fem sektorer med tydliga skillnader. */
+DATA.questions.forEach(function (q) {
+  if (q.items === "sectorsRank") q.items = DATA.pick(DATA.charts.sectors, ["build", "el", "waste", "agri", "trans"]);
+  if (q.chart && typeof q.chart.items === "string") q.chart.items = DATA.charts[q.chart.items];
+  if (q.line && typeof q.line.points === "string") q.line.points = DATA.charts[q.line.points];
+});
 
 /* --------------------------------------------------------------------------
    Byt alla { sv, en, es }-objekt ovan mot texten på det valda språket.
    Måste ligga sist i filen, efter att all data är definierad.
    -------------------------------------------------------------------------- */
 I18N.localize(DATA);
-I18N.localize(UNITS);

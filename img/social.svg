@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" role="img" aria-labelledby="t">
+  <!-- Illustration för sidan Social: fem personer i olika storlek och färg
+       som står tillsammans. Egen illustration för prototypen. -->
+  <title id="t">Fem personer av olika längd som står tillsammans</title>
+  <path d="M10 236h300" stroke="#4D4038" stroke-width="4" stroke-linecap="round"/>
+  <g>
+    <circle cx="52" cy="128" r="18" fill="#E3B35E"/><path d="M28 236v-58c0-18 11-30 24-30s24 12 24 30v58z" fill="#E3B35E"/>
+    <circle cx="110" cy="100" r="20" fill="#C9A2D0"/><path d="M84 236v-80c0-20 12-34 26-34s26 14 26 34v80z" fill="#C9A2D0"/>
+    <circle cx="168" cy="140" r="15" fill="#A5C27E"/><path d="M148 236v-48c0-15 9-25 20-25s20 10 20 25v48z" fill="#A5C27E"/>
+    <circle cx="222" cy="92" r="21" fill="#7FB6C4"/><path d="M195 236v-86c0-21 12-35 27-35s27 14 27 35v86z" fill="#7FB6C4"/>
+    <circle cx="276" cy="122" r="18" fill="#F4894B"/><path d="M252 236v-62c0-18 11-30 24-30s24 12 24 30v62z" fill="#F4894B"/>
+  </g>
+  <!-- Händer som håller i varandra -->
+  <g stroke="#EFE3D6" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M74 190q10 6 14-2M134 196q12 8 16 0M186 200q10 6 12-4M246 192q8 6 10-2"/>
+  </g>
+</svg>

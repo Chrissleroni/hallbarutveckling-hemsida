@@ -1,22 +1,23 @@
 /* ==========================================================================
-   bubbles.js – "Världen i rörelse"
+   bubbles.js – rörliga bubbeldiagram i Hans Roslings anda (Gapminder)
    --------------------------------------------------------------------------
-   Ett rörligt bubbeldiagram i Hans Roslings anda (Gapminder).
-     x-axel:  BNP per person (logaritmisk skala, varje steg = dubbelt så rik)
-     y-axel:  koldioxidutsläpp per person
-     storlek: befolkning
-     färg:    världsdel
-   Tryck på play så rör sig länderna år för år, 1990–2022. Man kan dra i
+   Varje bubbla är ett land. Bubblans storlek visar befolkningen och färgen
+   världsdelen. Tryck på play så rör sig länderna år för år. Man kan dra i
    tidsreglaget, följa länder (de får ett "spår" efter sig), markera en
    världsdel och hålla muspekaren över en bubbla för att se siffrorna.
 
-   Allt ritas med SVG direkt i JavaScript, utan bibliotek, så att det
-   fungerar även när sidan öppnas från en mapp utan internet.
+   Samma motor ritar flera olika diagram. Vilket diagram det blir styrs av
+   en inställning i SETS nedan (axlar, skalor, texter och data):
+     co2      BNP per person mot koldioxid per person   (sidan Energi)
+     lex      BNP per person mot förväntad livslängd    (sidan Social)
+     gini     BNP per person mot ojämlikhet (Gini)      (sidan Social)
+     internet BNP per person mot andel på internet      (sidan Social)
+     murder   Ojämlikhet (Gini) mot mord per 100 000    (sidan Social)
 
-   Användning:
-     Bubbles.create(element, { track: ["SWE", "CHN"] })
-     eller i HTML: <div data-bubbles="SWE,CHN,USA,IND"></div>
-   Data kommer från js/data-tid.js (DATA_TIME).
+   Användning i HTML:
+     <div data-bubbles="lex" data-track="SWE,CHN,IND,NGA"></div>
+   Data: js/data-tid.js (DATA_TIME, för co2) och js/data-bubblor.js
+   (DATA_BUBBLES, för övriga). Allt ritas med SVG, utan bibliotek.
    ========================================================================== */
 
 var Bubbles = (function () {
@@ -24,12 +25,78 @@ var Bubbles = (function () {
   var t = I18N.t;
   var fmt = Charts.fmt;
   var SVG = "http://www.w3.org/2000/svg";
-
   var REGIONS = ["af", "am", "as", "eu", "oc"];
-  var Y_MAX = 30;               // ton per person; högre värden ritas vid överkanten
-  var X_MIN = 300, X_MAX = 200000; // BNP per person, dollar
-  var YEARS_PER_SECOND = 2.6;   // uppspelningshastighet
-  var MAX_TRACKED = 6;          // hur många länder man kan följa samtidigt
+  var MAX_TRACKED = 6; // hur många länder man kan följa samtidigt
+
+  /* Hur BNP-värden skrivs: $12 345, och på axeln $5k. */
+  function money(v) { return "$" + fmt(v, 0); }
+  function moneyTick(v) { return "$" + (v >= 1000 ? fmt(v / 1000, 0) + "k" : v); }
+  var GDP_TICKS_WIDE = [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+  var GDP_TICKS_NARROW = [1000, 5000, 20000, 100000];
+
+  /* ------------------------------------------------------------------------
+     INSTÄLLNINGAR FÖR VARJE DIAGRAM
+       data     funktion som returnerar { years, countries }; varje land har
+                x[], y[] och p[] (befolkning, miljoner), ett värde per år
+       x / y    axlar: log (logaritmisk), min, max, ticks, label (textnyckel),
+                tip (textnyckel), format (hur ett värde skrivs)
+       y.cap    värden över detta ritas vid överkanten med streckad kant
+       yps      uppspelningshastighet, år per sekund
+       source   nyckel i DATA.sources
+       note     textnyckel för förklaringen under diagrammet
+     ------------------------------------------------------------------------ */
+  var GDP_AXIS = {
+    log: true, min: 300, max: 200000, ticksWide: GDP_TICKS_WIDE, ticksNarrow: GDP_TICKS_NARROW,
+    label: "bub.ax.gdp", tip: "bub.tip.gdp", format: money, tick: moneyTick
+  };
+
+  var SETS = {
+    co2: {
+      data: function () {
+        // Den äldre datafilen har fälten g (BNP) och c (CO₂); döp om till x och y.
+        return {
+          years: DATA_TIME.years,
+          countries: DATA_TIME.countries.map(function (c) {
+            return { id: c.id, a2: c.a2, n: c.n, r: c.r, p: c.p, x: c.g, y: c.c };
+          })
+        };
+      },
+      x: GDP_AXIS,
+      y: { min: 0, max: 30, cap: 30, step: 5, label: "bub.ax.co2", tip: "bub.tip.co2",
+           format: function (v) { return fmt(v, 1) + " t"; } },
+      yps: 2.6, source: "owidTime", note: "bub.note.co2", aria: "bub.aria.co2"
+    },
+    lex: {
+      data: function () { return DATA_BUBBLES.lex; },
+      x: GDP_AXIS,
+      y: { min: 10, max: 90, step: 10, label: "bub.ax.lex", tip: "bub.tip.lex",
+           format: function (v) { return fmt(v, 1) + " " + t("bub.years"); } },
+      yps: 9, source: "gapminder", note: "bub.note.lex", aria: "bub.aria.lex"
+    },
+    gini: {
+      data: function () { return DATA_BUBBLES.gini; },
+      x: GDP_AXIS,
+      y: { min: 20, max: 70, step: 10, label: "bub.ax.gini", tip: "bub.tip.gini",
+           format: function (v) { return fmt(v, 1); } },
+      yps: 2.4, source: "gapminder", note: "bub.note.gini", aria: "bub.aria.gini"
+    },
+    internet: {
+      data: function () { return DATA_BUBBLES.internet; },
+      x: GDP_AXIS,
+      y: { min: 0, max: 100, step: 20, label: "bub.ax.internet", tip: "bub.tip.internet",
+           format: function (v) { return fmt(v, 0) + " %"; } },
+      yps: 2.4, source: "gapminder", note: "bub.note.internet", aria: "bub.aria.internet"
+    },
+    murder: {
+      data: function () { return DATA_BUBBLES.murder; },
+      x: { log: false, min: 20, max: 70, ticksWide: [20, 30, 40, 50, 60, 70], ticksNarrow: [20, 40, 60],
+           label: "bub.ax.gini", tip: "bub.tip.gini",
+           format: function (v) { return fmt(v, 1); }, tick: function (v) { return v; } },
+      y: { min: 0, max: 60, cap: 60, step: 10, label: "bub.ax.murder", tip: "bub.tip.murder",
+           format: function (v) { return fmt(v, 1); } },
+      yps: 2.4, source: "gapminder", note: "bub.note.murder", aria: "bub.aria.murder"
+    }
+  };
 
   /* Landsnamn på valt språk. Intl.DisplayNames är inbyggt i moderna
      webbläsare och kan översätta landskoder, t.ex. "SE" -> "Suecia".
@@ -43,15 +110,15 @@ var Bubbles = (function () {
     };
   })();
 
-  /* Värdet för ett land vid en tidpunkt som kan ligga mellan två år.
-     t = 0 motsvarar första året, 0.5 ett halvår senare osv.
+  /* Värdet vid en tidpunkt som kan ligga mellan två år.
+     time = 0 motsvarar första året, 0.5 ett halvår senare osv.
      log = true interpolerar på logaritmisk skala (passar BNP). */
   function valueAt(series, time, log) {
     var i = Math.min(Math.floor(time), series.length - 1);
     var j = Math.min(i + 1, series.length - 1);
     var f = time - i;
     var a = series[i], b = series[j];
-    if (log) return Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * f);
+    if (log && a > 0 && b > 0) return Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * f);
     return a + (b - a) * f;
   }
 
@@ -64,25 +131,30 @@ var Bubbles = (function () {
 
   /* ------------------------------------------------------------------------
      Skapar ett diagram i elementet box.
+     options.set   = vilket diagram (nyckel i SETS)
+     options.track = landskoder som följs från början, t.ex. ["SWE", "CHN"]
      ------------------------------------------------------------------------ */
   function create(box, options) {
     options = options || {};
-    var data = DATA_TIME;
+    var cfg = SETS[options.set || "co2"];
+    if (!cfg) return;
+    var data = cfg.data();
     var years = data.years;
     var last = years.length - 1;
+    var X = cfg.x, Y = cfg.y;
     var countries = data.countries.map(function (c) {
-      return { id: c.id, a2: c.a2, n: c.n, r: c.r, p: c.p, g: c.g, c: c.c, name: countryName(c) };
+      return { id: c.id, a2: c.a2, n: c.n, r: c.r, p: c.p, x: c.x, y: c.y, name: countryName(c) };
     });
     var byId = {};
     countries.forEach(function (c) { byId[c.id] = c; });
 
     // Tillstånd
     var state = {
-      time: options.startAtEnd ? last : 0,
+      time: 0,
       playing: false,
-      tracked: (options.track || ["SWE", "CHN", "USA", "IND"]).filter(function (id) { return byId[id]; }),
-      focus: [],          // markerade världsdelar
-      size: null          // mått, sätts i layout()
+      tracked: (options.track || []).filter(function (id) { return byId[id]; }),
+      focus: [],   // markerade världsdelar
+      size: null   // mått, sätts i layout()
     };
 
     /* ---------- Bygg gränssnittet ---------- */
@@ -131,13 +203,13 @@ var Bubbles = (function () {
     top.appendChild(follow);
     root.appendChild(top);
 
-    // Länder man följer, som små "chips" med en ta bort-knapp.
+    // Länder man följer, som små knappar med en ta bort-symbol.
     var chips = Charts.el("div", "bubbles-chips");
     root.appendChild(chips);
 
     // Själva diagrammet.
     var stage = Charts.el("div", "bubbles-stage");
-    var svg = svgEl("svg", { "class": "bubbles-svg", role: "img", "aria-label": t("bub.aria") });
+    var svg = svgEl("svg", { "class": "bubbles-svg", role: "img", "aria-label": t(cfg.aria) });
     stage.appendChild(svg);
     var tip = Charts.el("div", "bubbles-tip");
     tip.hidden = true;
@@ -165,14 +237,14 @@ var Bubbles = (function () {
     controls.appendChild(sliderWrap);
     root.appendChild(controls);
 
-    // Text för skärmläsare (och alla andra): läget för de länder man följer.
+    // Läget för de länder man följer, i text (läses även av skärmläsare).
     var live = Charts.el("p", "bubbles-live");
     live.setAttribute("aria-live", "polite");
     root.appendChild(live);
 
-    root.appendChild(Charts.el("p", "bubbles-note", t("bub.note", { max: Y_MAX })));
+    root.appendChild(Charts.el("p", "bubbles-note", t(cfg.note)));
     box.appendChild(root);
-    Explore.addSource(root, "owidTime");
+    Explore.addSource(root, cfg.source);
 
     /* ---------- SVG-lager ---------- */
     var gGrid = svgEl("g", { "class": "b-grid" }, svg);
@@ -182,7 +254,7 @@ var Bubbles = (function () {
     var gLabels = svgEl("g", { "class": "b-labels" }, svg);
 
     // En cirkel per land.
-    countries.forEach(function (c, index) {
+    countries.forEach(function (c) {
       c.node = svgEl("circle", { "class": "bub r-" + c.r }, gBubbles);
       c.node.addEventListener("pointerenter", function (e) { showTip(c, e); });
       c.node.addEventListener("pointermove", function (e) { showTip(c, e); });
@@ -193,32 +265,33 @@ var Bubbles = (function () {
     /* ---------- Mått och axlar ---------- */
     function layout() {
       var w = stage.clientWidth || 640;
-      var h = Math.round(Math.max(320, Math.min(560, w * 0.6)));
-      var m = { l: w < 500 ? 34 : 46, r: 14, t: 14, b: 42 };
+      var h = Math.round(Math.max(340, Math.min(560, w * 0.62)));
+      var narrow = w < 560;
+      var m = { l: narrow ? 40 : 52, r: 16, t: 16, b: 50 };
       svg.setAttribute("viewBox", "0 0 " + w + " " + h);
       svg.setAttribute("width", w);
       svg.setAttribute("height", h);
-      state.size = { w: w, h: h, m: m, rMax: Math.max(26, w * 0.055) };
+      state.size = { w: w, h: h, m: m, rMax: Math.max(24, w * 0.055) };
 
       // Rutnät och axeltexter.
       gGrid.innerHTML = "";
-      var xTicks = w < 500 ? [1000, 5000, 20000, 100000] : [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
-      xTicks.forEach(function (v) {
+      (narrow ? X.ticksNarrow : X.ticksWide).forEach(function (v) {
         var x = xs(v);
         svgEl("line", { x1: x, x2: x, y1: m.t, y2: h - m.b, "class": "b-gridline" }, gGrid);
-        var lab = svgEl("text", { x: x, y: h - m.b + 18, "text-anchor": "middle", "class": "b-tick" }, gGrid);
-        lab.textContent = "$" + (v >= 1000 ? fmt(v / 1000, 0) + "k" : v);
+        var lab = svgEl("text", { x: x, y: h - m.b + 20, "text-anchor": "middle", "class": "b-tick" }, gGrid);
+        lab.textContent = X.tick(v);
       });
-      for (var v = 0; v <= Y_MAX; v += 5) {
+      var yStep = narrow ? Y.step * 2 : Y.step;
+      for (var v = Y.min; v <= Y.max + 0.001; v += yStep) {
         var y = ys(v);
         svgEl("line", { x1: m.l, x2: w - m.r, y1: y, y2: y, "class": "b-gridline" }, gGrid);
-        var lab = svgEl("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", "class": "b-tick" }, gGrid);
+        var lab = svgEl("text", { x: m.l - 8, y: y + 5, "text-anchor": "end", "class": "b-tick" }, gGrid);
         lab.textContent = v;
       }
       var xl = svgEl("text", { x: w - m.r, y: h - 6, "text-anchor": "end", "class": "b-axis" }, gGrid);
-      xl.textContent = t("bub.xAxis") + " →";
-      var yl = svgEl("text", { x: m.l + 6, y: m.t + 14, "class": "b-axis" }, gGrid);
-      yl.textContent = "↑ " + t("bub.yAxis");
+      xl.textContent = t(X.label) + " →";
+      var yl = svgEl("text", { x: m.l + 8, y: m.t + 18, "class": "b-axis" }, gGrid);
+      yl.textContent = "↑ " + t(Y.label);
 
       yearText.setAttribute("x", (m.l + w - m.r) / 2);
       yearText.setAttribute("y", m.t + (h - m.t - m.b) / 2 + h * 0.12);
@@ -227,18 +300,22 @@ var Bubbles = (function () {
     }
 
     // Skalor: från värde till position i bilden.
+    function scaleAxis(ax, v) {
+      var c = Math.max(ax.min, Math.min(ax.max, v));
+      if (ax.log) return (Math.log(c) - Math.log(ax.min)) / (Math.log(ax.max) - Math.log(ax.min));
+      return (c - ax.min) / (ax.max - ax.min);
+    }
     function xs(v) {
       var s = state.size;
-      var f = (Math.log(Math.max(X_MIN, Math.min(X_MAX, v))) - Math.log(X_MIN)) / (Math.log(X_MAX) - Math.log(X_MIN));
-      return s.m.l + f * (s.w - s.m.l - s.m.r);
+      return s.m.l + scaleAxis(X, v) * (s.w - s.m.l - s.m.r);
     }
     function ys(v) {
       var s = state.size;
-      return s.h - s.m.b - Math.min(v, Y_MAX) / Y_MAX * (s.h - s.m.t - s.m.b);
+      return s.h - s.m.b - scaleAxis(Y, v) * (s.h - s.m.t - s.m.b);
     }
     function rs(pop) {
-      // Ytan ska motsvara befolkningen, därför roten ur. Kina/Indien ≈ rMax.
-      return Math.max(2.5, state.size.rMax * Math.sqrt(pop / 1430));
+      // Ytan ska motsvara befolkningen, därför roten ur. Kina och Indien ≈ rMax.
+      return Math.max(2.5, state.size.rMax * Math.sqrt(Math.max(0, pop) / 1430));
     }
 
     /* ---------- Rita en bildruta ---------- */
@@ -267,11 +344,11 @@ var Bubbles = (function () {
 
       var dim = state.focus.length > 0;
       countries.forEach(function (c) {
-        var co2 = valueAt(c.c, time);
-        c.node.setAttribute("cx", xs(valueAt(c.g, time, true)).toFixed(1));
-        c.node.setAttribute("cy", ys(co2).toFixed(1));
+        var yv = valueAt(c.y, time);
+        c.node.setAttribute("cx", xs(valueAt(c.x, time, X.log)).toFixed(1));
+        c.node.setAttribute("cy", ys(yv).toFixed(1));
         c.node.setAttribute("r", rs(valueAt(c.p, time)).toFixed(1));
-        c.node.classList.toggle("is-clamped", co2 > Y_MAX);
+        c.node.classList.toggle("is-clamped", Y.cap !== undefined && yv > Y.cap);
         c.node.classList.toggle("is-dim", dim && state.focus.indexOf(c.r) < 0);
         c.node.classList.toggle("is-tracked", state.tracked.indexOf(c.id) >= 0);
       });
@@ -279,23 +356,23 @@ var Bubbles = (function () {
       // Spår och namn för länderna man följer.
       gTrails.innerHTML = "";
       gLabels.innerHTML = "";
+      // Långa tidsserier (t.ex. 1800–2025) får en prick vart tionde år.
+      var dotEvery = years.length > 60 ? 10 : 1;
       state.tracked.forEach(function (id) {
         var c = byId[id];
         var pts = [];
-        for (var i = 0; i <= Math.floor(time); i++) {
-          pts.push([xs(c.g[i]), ys(c.c[i])]);
-        }
-        var cx = xs(valueAt(c.g, time, true)), cy = ys(valueAt(c.c, time));
+        for (var i = 0; i <= Math.floor(time); i++) pts.push([xs(c.x[i]), ys(c.y[i])]);
+        var cx = xs(valueAt(c.x, time, X.log)), cy = ys(valueAt(c.y, time));
         pts.push([cx, cy]);
-        svgEl("polyline", { points: pts.map(function (p) { return p.join(","); }).join(" "), "class": "b-trail r-" + c.r }, gTrails);
-        pts.slice(0, -1).forEach(function (p) {
-          svgEl("circle", { cx: p[0], cy: p[1], r: 2, "class": "b-trail-dot r-" + c.r }, gTrails);
+        svgEl("polyline", { points: pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "), "class": "b-trail r-" + c.r }, gTrails);
+        pts.slice(0, -1).forEach(function (p, i) {
+          if (i % dotEvery === 0) svgEl("circle", { cx: p[0], cy: p[1], r: 2, "class": "b-trail-dot r-" + c.r }, gTrails);
         });
         var r = rs(valueAt(c.p, time));
-        var label = svgEl("text", { x: cx + r + 5, y: cy + 4, "class": "b-label" }, gLabels);
+        var label = svgEl("text", { x: cx + r + 5, y: cy + 5, "class": "b-label" }, gLabels);
         label.textContent = c.name;
         // Namnet flyttas till vänster om bubblan om det annars hamnar utanför.
-        if (cx + r + 5 + c.name.length * 7 > state.size.w) {
+        if (cx + r + 5 + c.name.length * 8 > state.size.w) {
           label.setAttribute("x", cx - r - 5);
           label.setAttribute("text-anchor", "end");
         }
@@ -305,13 +382,12 @@ var Bubbles = (function () {
     /* ---------- Texten under diagrammet ---------- */
     function describe(yearIndex) {
       var idx = yearIndex !== undefined ? yearIndex : Math.round(state.time);
-      // Under uppspelning läses texten inte upp varje år (det blir för pratigt),
-      // men när man pausar eller drar i reglaget läses läget upp.
+      // Under uppspelning läses texten inte upp varje år (det blir för pratigt).
       live.setAttribute("aria-live", state.playing ? "off" : "polite");
       if (!state.tracked.length) { live.textContent = ""; return; }
       var parts = state.tracked.map(function (id) {
         var c = byId[id];
-        return t("bub.liveItem", { name: c.name, co2: fmt(c.c[idx], 1), gdp: fmt(c.g[idx], 0) });
+        return c.name + " " + Y.format(c.y[idx]) + ", " + X.format(c.x[idx]);
       });
       live.innerHTML = "<strong>" + years[idx] + ":</strong> " + parts.join(" · ");
     }
@@ -327,9 +403,7 @@ var Bubbles = (function () {
         chip.addEventListener("click", function () { toggleTrack(id); });
         chips.appendChild(chip);
       });
-      if (!state.tracked.length) {
-        chips.appendChild(Charts.el("span", "bubbles-hint", t("bub.hint")));
-      }
+      if (!state.tracked.length) chips.appendChild(Charts.el("span", "bubbles-hint", t("bub.hint")));
     }
 
     function toggleTrack(id, forceOn) {
@@ -349,13 +423,13 @@ var Bubbles = (function () {
       var idx = Math.round(state.time);
       tip.innerHTML =
         '<strong>' + c.name + '</strong> <span class="tip-year">' + years[idx] + '</span><br>' +
-        t("bub.tipCo2") + ': ' + fmt(c.c[idx], 1) + ' t<br>' +
-        t("bub.tipGdp") + ': $' + fmt(c.g[idx], 0) + '<br>' +
-        t("bub.tipPop") + ': ' + fmt(c.p[idx], c.p[idx] < 10 ? 1 : 0) + ' ' + t("bub.million");
+        t(Y.tip) + ': ' + Y.format(c.y[idx]) + '<br>' +
+        t(X.tip) + ': ' + X.format(c.x[idx]) + '<br>' +
+        t("bub.tip.pop") + ': ' + fmt(c.p[idx], c.p[idx] < 10 ? 1 : 0) + ' ' + t("bub.million");
       tip.hidden = false;
       var rect = stage.getBoundingClientRect();
       var x = e.clientX - rect.left, y = e.clientY - rect.top;
-      tip.style.left = Math.min(x + 14, rect.width - tip.offsetWidth - 4) + "px";
+      tip.style.left = Math.max(4, Math.min(x + 14, rect.width - tip.offsetWidth - 4)) + "px";
       tip.style.top = Math.max(4, y - tip.offsetHeight - 10) + "px";
     }
 
@@ -365,7 +439,7 @@ var Bubbles = (function () {
       if (!state.playing) return;
       var dt = lastFrame ? (now - lastFrame) / 1000 : 0;
       lastFrame = now;
-      state.time = Math.min(last, state.time + dt * YEARS_PER_SECOND);
+      state.time = Math.min(last, state.time + dt * cfg.yps);
       render();
       if (state.time >= last) { pause(); return; }
       requestAnimationFrame(frame);
@@ -415,5 +489,5 @@ var Bubbles = (function () {
     return { play: play, pause: pause };
   }
 
-  return { create: create };
+  return { create: create, sets: SETS };
 })();

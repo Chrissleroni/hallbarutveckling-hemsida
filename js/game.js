@@ -9,10 +9,17 @@
                                             |
                                     Resultatskärm
 
-   Poäng: varje fråga ger 0–100 poäng beroende på hur nära rätt man är.
-     rank     – poängen minskar för varje steg en rad är fel placerad
-     estimate – poängen minskar ju längre från svaret gissningen är
-     choice   – 100 eller 0
+   Två frågetyper (enligt kravspecifikationen):
+     choice – flerval, ett rätt svar av fyra
+     rank   – rangordning med 3–6 alternativ
+   Efter varje fråga visas direkt: rätt eller fel, data som diagram,
+   en förklaring och länkar för den som vill läsa mer.
+   Efter sista frågan visas antal rätt.
+
+   Rätt: ett flervalssvar är rätt om rätt alternativ valts, en rangordning
+   om hela ordningen stämmer. Dessutom ges 0–100 poäng per fråga, så att
+   en nästan rätt rangordning ger delpoäng (poängen minskar för varje steg
+   en rad är fel placerad).
    Bästa resultat sparas i webbläsarens localStorage (fungerar även lokalt).
    All text hämtas med t("nyckel") från js/lang/*.js.
    ========================================================================== */
@@ -24,7 +31,7 @@ var Game = (function () {
     area: "alla",    // valt område, eller "alla"
     questions: [],   // frågorna i den här omgången
     index: 0,        // vilken fråga vi är på
-    results: [],     // [{ area, points }] för varje besvarad fråga
+    results: [],     // [{ area, points, correct }] för varje besvarad fråga
     order: []        // användarens nuvarande ordning i en rangordningsfråga
   };
 
@@ -39,7 +46,7 @@ var Game = (function () {
     root = document.getElementById("game");
     if (!root) return;
 
-    // spel.html#mat förväljer området "mat" (länkarna från områdessidorna).
+    // spel.html#kost förväljer området "kost" (länkarna från områdessidorna).
     var hash = location.hash.replace("#", "");
     if (DATA.areas[hash]) state.area = hash;
 
@@ -113,7 +120,6 @@ var Game = (function () {
 
     var area = root.querySelector(".answer-area");
     if (q.type === "rank") buildRank(area, q);
-    if (q.type === "estimate") buildEstimate(area, q);
     if (q.type === "choice") buildChoice(area, q);
 
     document.getElementById("submit-btn").addEventListener("click", function () { submit(q); });
@@ -130,7 +136,7 @@ var Game = (function () {
     return '<div class="progress">' +
       '<span>' + t("game.progress", { n: index + 1, total: total }) + '</span>' +
       '<span class="progress-track"><span class="progress-bar" style="width:' + pct + '%"></span></span>' +
-      '<span>' + t("game.pointsSoFar", { p: fmt(totalPoints(), 0) }) + '</span>' +
+      '<span>' + t("game.correctSoFar", { n: totalCorrect() }) + '</span>' +
     '</div>';
   }
 
@@ -138,13 +144,20 @@ var Game = (function () {
     return state.results.reduce(function (sum, r) { return sum + r.points; }, 0);
   }
 
+  function totalCorrect() {
+    return state.results.filter(function (r) { return r.correct; }).length;
+  }
+
   /* ---------- Rangordning ---------- */
 
-  /* Rätt ordning = högst värde först. */
+  /* Rätt ordning: högst värde först, eller lägst först om q.order är "asc". */
+  function sortedItems(q) {
+    return q.items.slice().sort(function (a, b) {
+      return q.order === "asc" ? a.value - b.value : b.value - a.value;
+    });
+  }
   function trueOrder(q) {
-    return q.items.slice()
-      .sort(function (a, b) { return b.value - a.value; })
-      .map(function (i) { return i.id; });
+    return sortedItems(q).map(function (i) { return i.id; });
   }
 
   function buildRank(area, q) {
@@ -225,25 +238,6 @@ var Game = (function () {
     state.order.splice(to, 0, moved);
   }
 
-  /* ---------- Gissning ---------- */
-
-  function buildEstimate(area, q) {
-    var start = q.min + (q.max - q.min) / 2; // börja i mitten
-    area.innerHTML =
-      '<div class="estimate-input">' +
-        '<label for="guess" class="visually-hidden">' + t("game.yourGuess") + '</label>' +
-        '<output id="guess-out" for="guess" class="guess-out">' + fmt(start, q.decimals) + ' ' + q.unit + '</output>' +
-        '<input type="range" id="guess" min="' + q.min + '" max="' + q.max + '" step="' + q.step + '" value="' + start + '">' +
-        '<div class="estimate-scale"><span>' + fmt(q.min, 0) + ' ' + q.unit + '</span><span>' + fmt(q.max, 0) + ' ' + q.unit + '</span></div>' +
-      '</div>';
-
-    var input = area.querySelector("#guess");
-    var out = area.querySelector("#guess-out");
-    input.addEventListener("input", function () {
-      out.textContent = fmt(Number(input.value), q.decimals) + " " + q.unit;
-    });
-  }
-
   /* ---------- Flerval ---------- */
 
   function buildChoice(area, q) {
@@ -276,14 +270,6 @@ var Game = (function () {
       answer = { userOrder: state.order.slice(), trueOrder: correct };
     }
 
-    if (q.type === "estimate") {
-      var guess = Number(document.getElementById("guess").value);
-      var off = Math.abs(guess - q.answer);
-      // Full poäng vid exakt svar, noll poäng när man är "tolerance" ifrån eller mer.
-      points = Math.round(100 * Math.max(0, 1 - off / q.tolerance));
-      answer = { guess: guess };
-    }
-
     if (q.type === "choice") {
       var picked = root.querySelector("input[name=choice]:checked");
       if (!picked) {
@@ -295,14 +281,16 @@ var Game = (function () {
       answer = { picked: picked.value };
     }
 
-    state.results.push({ area: q.area, points: points });
-    renderFeedback(q, points, answer);
+    // Rätt eller fel: flervalet rätt alternativ, rangordningen helt rätt.
+    var correctAnswer = points === 100;
+    state.results.push({ area: q.area, points: points, correct: correctAnswer });
+    renderFeedback(q, points, answer, correctAnswer);
   }
 
   /* ------------------------------------------------------------------------
      SVAR OCH DIAGRAM
      ------------------------------------------------------------------------ */
-  function renderFeedback(q, points, answer) {
+  function renderFeedback(q, points, answer, isCorrect) {
     var total = state.questions.length;
     var last = state.index === total - 1;
 
@@ -311,17 +299,19 @@ var Game = (function () {
         progressHtml(state.index, total, true) +
         '<p class="area-tag">' + DATA.areas[q.area].name + '</p>' +
         '<p class="question-recap">' + q.prompt + '</p>' +
-        '<div class="score-line">' +
-          '<h2 class="points" tabindex="-1"><span class="points-num">+' + points + '</span> ' + t("game.points") + '</h2>' +
-          '<p class="verdict">' + verdict(points) + '</p>' +
+        // Rätt eller fel, tydligt överst. Rangordningar visar också delpoäng.
+        '<div class="score-line ' + (isCorrect ? "is-right" : "is-wrong") + '">' +
+          '<h2 class="verdict-big" tabindex="-1">' + (isCorrect ? t("fb.right") : t("fb.wrong")) + '</h2>' +
+          '<p class="verdict">' + (q.type === "rank" && !isCorrect ? t("fb.rankPoints", { p: points }) + " " + verdict(points) : "") + '</p>' +
         '</div>' +
         '<div class="feedback-visual"></div>' +
         '<p class="explanation">' + q.explanation + '</p>' +
-        '<div class="feedback-source"></div>' +
-        '<details class="explore-box" open>' +
-          '<summary>' + t("explore.title") + '</summary>' +
-          '<div class="explore-body"></div>' +
-        '</details>' +
+        '<div class="read-more-box"></div>' +
+        (q.bubbles ?
+          '<details class="explore-box" open>' +
+            '<summary>' + t("explore.title") + '</summary>' +
+            '<div class="explore-body"></div>' +
+          '</details>' : '') +
         '<div class="game-actions"><button type="button" class="btn btn-primary" id="next-btn">' +
           (last ? t("game.seeResult") : t("game.next")) + '</button></div>' +
       '</section>';
@@ -335,14 +325,10 @@ var Game = (function () {
       var slopeBox = el("div");
       Charts.slope(slopeBox, { userOrder: answer.userOrder, trueOrder: answer.trueOrder, labels: labels });
       visual.appendChild(slopeBox);
-      // 2. De faktiska värdena som staplar.
+      // 2. De faktiska värdena som staplar, i rätt ordning.
       var barBox = el("div", "feedback-bars");
-      Charts.bars(barBox, { items: q.items, unit: q.unit, decimals: q.decimals, sort: true, refLine: q.refLine });
+      Charts.bars(barBox, { items: sortedItems(q), unit: q.unit, decimals: q.decimals });
       visual.appendChild(barBox);
-    }
-
-    if (q.type === "estimate") {
-      Charts.estimate(visual, { min: q.min, max: q.max, guess: answer.guess, answer: q.answer, unit: q.unit, decimals: q.decimals });
     }
 
     if (q.type === "choice") {
@@ -366,9 +352,33 @@ var Game = (function () {
       }
     }
 
-    Explore.addSource(root.querySelector(".feedback-source"), q.source);
-    // Frågan skickas med, så att t.ex. bubbeldiagrammet vet vilka länder som ska följas.
-    if (q.explore && Explore[q.explore]) Explore[q.explore](root.querySelector(".explore-body"), q);
+    // Extra data efter svaret: staplar (q.chart) eller en linje över tid (q.line).
+    if (q.chart) {
+      var chartBox = el("div", "feedback-bars");
+      Charts.bars(chartBox, { items: q.chart.items, unit: q.chart.unit, decimals: q.chart.decimals });
+      visual.appendChild(chartBox);
+    }
+    if (q.line) {
+      var lineBox = el("div", "feedback-bars");
+      Charts.line(lineBox, { series: [{ points: q.line.points }], min: q.line.min, max: q.line.max,
+        step: q.line.step, unit: " " + q.line.unit, xTicks: [q.line.points[0][0], q.line.points[q.line.points.length - 1][0]] });
+      visual.appendChild(lineBox);
+    }
+
+    // Läs mer: källan (extern länk) och avsnittet på områdessidan.
+    var more = root.querySelector(".read-more-box");
+    var html = '<p class="read-more-title">' + t("fb.readMore") + '</p><ul class="read-more-list">';
+    if (q.source && DATA.sources[q.source]) {
+      var s = DATA.sources[q.source];
+      html += '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + s.name + '</a></li>';
+    }
+    if (q.section) {
+      html += '<li><a href="' + I18N.href(q.section) + '">' + t("fb.onPage", { area: DATA.areas[q.area].name }) + '</a></li>';
+    }
+    more.innerHTML = html + '</ul>';
+
+    // Rörligt bubbeldiagram att leka med (frågan anger vilket och vilka länder).
+    if (q.bubbles) Explore.bubbles(root.querySelector(".explore-body"), q);
 
     document.getElementById("next-btn").addEventListener("click", function () {
       if (last) {
@@ -379,7 +389,7 @@ var Game = (function () {
       }
     });
 
-    root.querySelector(".points").focus();
+    root.querySelector(".verdict-big").focus();
   }
 
   /* Kort omdöme utifrån poängen. */
@@ -394,8 +404,8 @@ var Game = (function () {
      RESULTAT
      ------------------------------------------------------------------------ */
   function renderResults() {
-    var score = totalPoints();
-    var max = state.questions.length * 100;
+    var score = totalCorrect();
+    var max = state.questions.length;
     var pct = Math.round(score / max * 100);
     var previousBest = getBest(state.area);
     var isRecord = score > previousBest;
@@ -403,7 +413,8 @@ var Game = (function () {
 
     root.innerHTML =
       '<section class="game-card game-results">' +
-        '<h2 class="results-title" tabindex="-1">' + fmt(score, 0) + ' <span>' + t("results.of", { max: fmt(max, 0) }) + '</span></h2>' +
+        '<h2 class="results-title" tabindex="-1">' + score + ' <span>' + t("results.of", { max: max }) + '</span></h2>' +
+        '<p class="results-points">' + t("results.points", { p: fmt(totalPoints(), 0), max: fmt(max * 100, 0) }) + '</p>' +
         '<p class="lead">' + resultText(pct) + (isRecord && previousBest > 0 ? " " + t("results.record") : "") + '</p>' +
         '<h3>' + t("results.perArea") + '</h3>' +
         '<p class="hint">' + t("results.perAreaHint") + '</p>' +
@@ -421,15 +432,16 @@ var Game = (function () {
         '</div>' +
       '</section>';
 
-    // Snittpoäng per område som stapeldiagram. Svagaste området markeras.
+    // Antal rätt per område som stapeldiagram. Svagaste området markeras.
     var areas = {};
     state.results.forEach(function (r) {
-      if (!areas[r.area]) areas[r.area] = { sum: 0, count: 0 };
-      areas[r.area].sum += r.points;
+      if (!areas[r.area]) areas[r.area] = { right: 0, count: 0 };
+      if (r.correct) areas[r.area].right += 1;
       areas[r.area].count += 1;
     });
     var items = Object.keys(areas).map(function (k) {
-      return { id: k, label: DATA.areas[k].name, value: Math.round(areas[k].sum / areas[k].count), className: "area-" + k };
+      return { id: k, label: DATA.areas[k].name, value: Math.round(areas[k].right / areas[k].count * 100),
+               text: t("results.areaRight", { n: areas[k].right, total: areas[k].count }), className: "area-" + k };
     });
     var weakest = items.slice().sort(function (a, b) { return a.value - b.value; })[0];
     Charts.bars(document.getElementById("area-chart"), {
@@ -460,7 +472,8 @@ var Game = (function () {
      ------------------------------------------------------------------------ */
   function getBest(area) {
     try {
-      return Number(localStorage.getItem("hallbartlage-best-" + area)) || 0;
+      // Nyckeln har "v2" eftersom resultatet nu räknas i antal rätt (inte poäng).
+      return Number(localStorage.getItem("hallbartlage-best-v2-" + area)) || 0;
     } catch (e) {
       return 0;
     }
@@ -468,7 +481,7 @@ var Game = (function () {
 
   function setBest(area, score) {
     try {
-      localStorage.setItem("hallbartlage-best-" + area, String(score));
+      localStorage.setItem("hallbartlage-best-v2-" + area, String(score));
     } catch (e) {
       // Går det inte att spara gör det inget, spelet fungerar ändå.
     }
@@ -478,7 +491,7 @@ var Game = (function () {
     var box = document.getElementById("best-score");
     var best = getBest(state.area);
     var max = (state.area === "alla" ? DATA.questions.length : questionsFor(state.area).length) * 100;
-    box.textContent = best > 0 ? t("game.best", { best: fmt(best, 0), max: fmt(max, 0) }) : "";
+    box.textContent = best > 0 ? t("game.best", { best: best, max: max / 100 }) : "";
   }
 
   /* ------------------------------------------------------------------------

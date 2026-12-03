@@ -1,389 +1,255 @@
 /* ==========================================================================
    leaves.js – löv på sidorna och introt genom en buske
    --------------------------------------------------------------------------
-   1. INTRO (bara på startsidan, en gång per besök):
-      Skärmen täcks av en tät buske av löv. Löven viker undan åt sidorna,
-      som om man går rakt igenom busken, och sidan kommer fram bakom.
-      Klicka eller tryck på en tangent för att hoppa över.
-      Lägg till ?intro i adressen (index.html?intro) för att se det igen.
+   Löven är fem tecknade SVG-filer i img/leaves/:
+     monstera.svg, banan.svg, ormbunke.svg, eukalyptus.svg, hjarta.svg
+   Alla pekar uppåt med fästet (skaftets ände) mitt i nederkanten.
 
-   2. LÖV PÅ SIDORNA (alla sidor):
-      Stora löv sticker in från vänster och höger kant. När man scrollar
-      prasslar de: varje löv är en liten "fjäder" som knuffas av
-      scrollrörelsen, svänger förbi och stannar sakta igen.
+   1. LÖV PÅ SIDORNA (alla sidor)
+      Placeras enligt listan PLACERING nedan. Höger sida är en spegelbild
+      av vänster, med lite förskjutning så att de inte ser identiska ut.
+      När man scrollar lutar löven mjukt med rörelsen och svänger tillbaka
+      när man slutar. De rör sig också svagt i en bris.
 
-   Allt är dekoration: löven är dolda för skärmläsare, går inte att klicka
-   på och ligger bakom innehållet. Har användaren valt "minska rörelse"
-   i sitt system visas löven stilla och introt hoppas över.
+   2. INTRO GENOM BUSKEN (bara startsidan)
+      Busken finns redan i index.html, och ett litet skript direkt efter den
+      bestämmer om introt ska visas. Här sköts själva animationen.
+
+   Löven är bara dekoration: de är dolda för skärmläsare, går inte att
+   klicka på och ligger bakom innehållet. Med "minska rörelse" påslaget
+   i systemet står de stilla och introt hoppas över.
    ========================================================================== */
 
 (function () {
 
+  var root = document.documentElement;
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var LEAF_PATH = "img/leaves/";
 
   /* ------------------------------------------------------------------------
-     LÖVFORMER
-     Fyra olika löv som SVG-symboler. Alla pekar uppåt med fästet (skaftet)
-     i punkten 0,0, så att de kan vridas runt just fästet.
-     Färgen kommer från CSS (currentColor), så samma form kan bli olika gröna.
+     PLACERING – vänster sida. Ändra här för att flytta, vrida eller byta löv.
+       fil   – vilken lövsort (filnamn utan .svg)
+       y     – höjd, procent av fönstrets höjd (0 = överkant, 100 = nederkant)
+       x     – pixlar från kanten (negativt = delvis utanför skärmen)
+       vinkel– grader: 0 = rakt upp, 90 = rakt in mot mitten, 180 = rakt ned
+       längd – lövets längd i pixlar (på en bred skärm)
+       lager – "bak" (mörkare, längst bak), "mitt" eller "fram"
+     Visa numren på skärmen genom att öppna en sida med ?leafdebug
+     (t.ex. klimat.html?leafdebug). Numret är radens plats i listan.
      ------------------------------------------------------------------------ */
-  var SHAPES = {
-    a: "M0 0 C -40 -40, -48 -130, 0 -200 C 48 -130, 40 -40, 0 0 Z",   // äggformat
-    b: "M0 0 C -22 -50, -28 -140, 0 -200 C 28 -140, 22 -50, 0 0 Z",   // smalt
-    c: "M0 0 C -58 -30, -62 -150, 0 -200 C 62 -150, 58 -30, 0 0 Z",   // brett
-    d: "M0 0 C -32 -50, -56 -150, 12 -200 C 42 -140, 34 -50, 0 0 Z"    // böjt
-  };
-  // Den högra halvan av varje löv (för en ljusare sida som ger djup).
-  var HALVES = {
-    a: "M0 0 C 40 -40, 48 -130, 0 -200 Z",
-    b: "M0 0 C 22 -50, 28 -140, 0 -200 Z",
-    c: "M0 0 C 58 -30, 62 -150, 0 -200 Z",
-    d: "M0 0 C 34 -50, 42 -140, 12 -200 Z"
-  };
-
-  function symbolMarkup(key) {
-    var tip = key === "d" ? 12 : 0;
-    return '<symbol id="leaf-' + key + '" viewBox="-64 -205 128 222" overflow="visible">' +
-      '<path d="M0 16 L0 0" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>' +   // skaft
-      '<path d="' + SHAPES[key] + '" fill="currentColor"/>' +                                   // bladet
-      '<path d="' + HALVES[key] + '" fill="#fff" fill-opacity="0.07"/>' +                       // ljus halva
-      '<path d="M0 0 Q ' + (tip / 2 + 3) + ' -100 ' + tip + ' -194" stroke="#EFE3D6" stroke-opacity="0.2" stroke-width="2.4" fill="none"/>' + // mittnerv
-      // Sidonerver, några på varje sida.
-      [-45, -85, -125, -160].map(function (y, i) {
-        var len = [26, 30, 26, 16][i];
-        return '<path d="M' + (tip * -y / 200) + ' ' + y + ' q ' + (len * 0.5) + ' -10 ' + len + ' -26" stroke="#EFE3D6" stroke-opacity="0.12" stroke-width="1.4" fill="none"/>' +
-               '<path d="M' + (tip * -y / 200) + ' ' + y + ' q ' + (-len * 0.5) + ' -10 ' + (-len) + ' -26" stroke="#EFE3D6" stroke-opacity="0.1" stroke-width="1.4" fill="none"/>';
-      }).join("") +
-      '</symbol>';
-  }
-
-  // Lägg in symbolerna på sidan en gång.
-  var sprite = document.createElement("div");
-  sprite.setAttribute("aria-hidden", "true");
-  sprite.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
-  sprite.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg">' +
-    Object.keys(SHAPES).map(symbolMarkup).join("") + "</svg>";
-  document.body.insertBefore(sprite, document.body.firstChild);
-
-  // Gröna toner, från mörk (bakre lager) till ljusare (främre lager).
-  var GREENS_BACK = ["#33442B", "#3B4F31", "#2F3F2A"];
-  var GREENS_FRONT = ["#4E6B3D", "#5E7D46", "#6E8C4E", "#7FA35C"];
-
-  /* Skapar ett löv-element. <use> får samma ruta som symbolens viewBox,
-     annars ritas lövet förskjutet från sitt fäste. */
-  function makeLeaf(shape, color) {
-    var leaf = document.createElement("div");
-    leaf.className = "leaf";
-    leaf.style.color = color;
-    leaf.innerHTML = '<svg viewBox="-64 -205 128 222" aria-hidden="true" focusable="false"><use href="#leaf-' + shape + '" x="-64" y="-205" width="128" height="222"/></svg>';
-    return leaf;
-  }
-
-  /* Enkel slumpgenerator med fast startvärde, så att löven hamnar likadant
-     varje gång sidan laddas (inte hoppar runt mellan sidbyten). */
-  function seeded(seed) {
-    return function () {
-      seed = (seed * 9301 + 49297) % 233280;
-      return seed / 233280;
-    };
-  }
-
-  /* ------------------------------------------------------------------------
-     LÖVEN PÅ SIDORNA
-     Varje sida får en tät, buskig klunga i tre lager:
-       back   – stora, mörka löv längst bak
-       front  – mellanstora, ljusare löv
-       filler – små löv som fyller ut mellanrummen längst fram
-     Löven täcker ungefär 90 % av fönstrets höjd: de börjar strax under
-     sidhuvudet (TOP) och blir tätare längre ned, som en buske som växer
-     upp från marken.
-     Positionen anges i procent av fönstrets höjd (y) och pixlar från
-     kanten (x). Vinkel 90 = pekar rakt in mot mitten.
-     ------------------------------------------------------------------------ */
-  var TOP = 10;     // första lövet, procent ned från fönstrets överkant (löven täcker ca 90 %)
-  var BOTTOM = 106; // sista lövet (lite under kanten, så busken fortsätter)
-
-  var LAYERS = [
-    // namn,    antal, bredd (min–max px), avstånd från kanten (min–max px)
-    { name: "back",   count: 14, w: [150, 205], x: [-42, -12] },
-    { name: "front",  count: 17, w: [110, 165], x: [-28, 4] },
-    { name: "filler", count: 13, w: [64, 100],  x: [-8, 8] }
+  var PLACERING = [
+    // Bakre lagret: stora blad som bildar buskens stomme.
+    { fil: "banan",      y: 12,  x: -34, vinkel: 38,  längd: 400, lager: "bak" },
+    { fil: "monstera",   y: 30,  x: -70, vinkel: 78,  längd: 340, lager: "bak" },
+    { fil: "banan",      y: 50,  x: -44, vinkel: 116, längd: 420, lager: "bak" },
+    { fil: "monstera",   y: 70,  x: -64, vinkel: 58,  längd: 350, lager: "bak" },
+    { fil: "banan",      y: 92,  x: -36, vinkel: 138, längd: 400, lager: "bak" },
+    { fil: "hjarta",     y: 104, x: -40, vinkel: 70,  längd: 300, lager: "bak" },
+    // Mittenlagret: blandade blad som fyller ut.
+    { fil: "ormbunke",   y: 15,  x: -12, vinkel: 62,  längd: 310, lager: "mitt" },
+    { fil: "hjarta",     y: 25,  x: -24, vinkel: 102, längd: 240, lager: "mitt" },
+    { fil: "eukalyptus", y: 36,  x: -6,  vinkel: 46,  längd: 280, lager: "mitt" },
+    { fil: "ormbunke",   y: 45,  x: -18, vinkel: 122, längd: 330, lager: "mitt" },
+    { fil: "hjarta",     y: 56,  x: -26, vinkel: 72,  längd: 260, lager: "mitt" },
+    { fil: "eukalyptus", y: 64,  x: -10, vinkel: 134, längd: 270, lager: "mitt" },
+    { fil: "ormbunke",   y: 78,  x: -20, vinkel: 52,   längd: 340, lager: "mitt" },
+    { fil: "hjarta",     y: 88,  x: -16, vinkel: 112, längd: 250, lager: "mitt" },
+    // Främre lagret: mindre löv närmast.
+    { fil: "eukalyptus", y: 21,  x: 0,   vinkel: 84,  längd: 190, lager: "fram" },
+    { fil: "hjarta",     y: 41,  x: -12, vinkel: 34,  längd: 170, lager: "fram" },
+    { fil: "ormbunke",   y: 60,  x: -2,  vinkel: 96,  längd: 220, lager: "fram" },
+    { fil: "monstera",   y: 83,  x: -22, vinkel: 86,  längd: 210, lager: "fram" },
+    { fil: "eukalyptus", y: 99,  x: 0,   vinkel: 42,  längd: 230, lager: "fram" }
   ];
 
-  /* ------------------------------------------------------------------------
-     ÄNDRA ENSKILDA LÖV
-     Här kan du ändra vinkel, storlek eller placering för enskilda löv.
-     Öppna valfri sida med ?leafdebug i adressen (t.ex. klimat.html?leafdebug)
-     så visas ett nummer på varje löv. Skriv sedan numret här.
+  /* Höger sida: samma placering speglad, men med andra lövsorter på några
+     platser och lite annan höjd, så att sidorna inte blir identiska. */
+  var BYTE_HOGER = { ormbunke: "eukalyptus", eukalyptus: "ormbunke", hjarta: "hjarta", banan: "banan", monstera: "monstera" };
+  var HOGER_FORSKJUTNING = 4; // procent nedåt
 
-       rot – vinkel i grader. Räknas alltid som på VÄNSTER sida:
-             0 = rakt upp, 90 = rakt in mot mitten, 180 = rakt ned.
-             Höger sida speglas automatiskt.
-       w   – bredd i pixlar (lövets längd är ungefär 1,7 × bredden)
-       y   – höjd i procent av fönstret, x – pixlar från kanten
+  // Hur stort lövets egen bild är (bredd / höjd), för att räkna ut bredden.
+  var PROPORTION = { monstera: 220 / 320, banan: 130 / 380, ormbunke: 180 / 340, eukalyptus: 190 / 330, hjarta: 210 / 300 };
 
-     Exempel:
-       left:  { 5: { rot: 90 }, 12: { rot: 160, w: 190 } },
-       right: { 3: { rot: 30 } }
-     ------------------------------------------------------------------------ */
-  var OVERRIDES = {
-    left:  {},
-    right: {}
-  };
-
-  // Visa lövens nummer om adressen innehåller ?leafdebug.
   var DEBUG = /[?&]leafdebug\b/.test(location.search);
+  var leaves = []; // { el, base, sens, angle, vel }
+  if (DEBUG) root.classList.add("leaf-debug-on");
 
-  /* Räknar fram lövens placering. Samma startvärde (seed) ger samma buske
-     varje gång, så den ser likadan ut på alla sidor. */
-  function createLayout(rand) {
-    var rows = [];
-    var shapes = ["a", "b", "c", "d"];
-    LAYERS.forEach(function (layer) {
-      for (var i = 0; i < layer.count; i++) {
-        // Jämnt fördelat med lite slump. Upphöjt till 0.8 gör busken
-        // tätare längre ned.
-        var u = (i + 0.2 + rand() * 0.6) / layer.count;
-        var y = TOP + (BOTTOM - TOP) * Math.pow(u, 0.8);
-        // Vinkel för ALLA löv: 40 % pekar snett uppåt (25–70°), 20 % rakt in
-        // (80–100°) och 40 % snett nedåt (110–160°). Ändra talen här för att
-        // ändra hela buskens riktning. Enskilda löv ändras i OVERRIDES ovan.
-        var pick = rand();
-        var rot = pick < 0.4 ? 25 + rand() * 45 : pick < 0.6 ? 80 + rand() * 20 : 110 + rand() * 50;
-        rows.push({
-          y: y,
-          x: layer.x[0] + rand() * (layer.x[1] - layer.x[0]),
-          rot: rot,
-          w: layer.w[0] + rand() * (layer.w[1] - layer.w[0]),
-          shape: shapes[Math.floor(rand() * shapes.length)],
-          layer: layer.name
-        });
-      }
-    });
-    return rows; // bakre lagret först, så att det hamnar bakom de andra
+  /* Bygger lövet: en ruta (div) med fästet i punkten (x, y), som vrids
+     runt fästet. Själva bilden ligger inuti och står för brisen. */
+  function makeLeaf(spec, side, index) {
+    var leaf = document.createElement("div");
+    leaf.className = "leaf is-" + spec.lager;
+    var img = document.createElement("img");
+    img.src = LEAF_PATH + spec.fil + ".svg";
+    img.alt = "";
+    img.decoding = "async";
+    img.draggable = false;
+    // Olika takt och fas i brisen, så att löven inte rör sig i takt.
+    img.style.animationDuration = (5 + (index * 37 % 30) / 10) + "s";
+    img.style.animationDelay = (-(index * 53 % 60) / 10) + "s";
+    leaf.appendChild(img);
+
+    var angle = side === "left" ? spec.vinkel : -spec.vinkel;
+    leaf.style.top = spec.y + "%";
+    leaf.style.setProperty(side === "left" ? "left" : "right", spec.x + "px");
+    leaf.style.setProperty("--len", spec.längd);
+    leaf.style.setProperty("--ratio", PROPORTION[spec.fil]);
+
+    var item = {
+      el: leaf,
+      base: angle,
+      // Känslighet: främre löv rör sig mer. Varannan åt varsitt håll.
+      sens: (spec.lager === "fram" ? 1.2 : spec.lager === "mitt" ? 1 : 0.6) * (index % 2 ? 1 : -1),
+      angle: 0,
+      vel: 0
+    };
+    applyTransform(item);
+
+    if (DEBUG) {
+      var tag = document.createElement("span");
+      tag.className = "leaf-num leaf-num-" + side;
+      tag.textContent = index;
+      leaf.appendChild(tag);
+    }
+    return item;
   }
 
-  var leaves = []; // alla löv med fysik: { el, angle, vel, sens }
+  function applyTransform(item) {
+    item.el.style.transform = "translate(-50%, -100%) rotate(" + (item.base + item.angle).toFixed(2) + "deg)";
+  }
 
-  function buildSide(side, seed) {
-    var rand = seeded(seed);
+  function buildSide(side) {
     var wrap = document.createElement("div");
     wrap.className = "leaf-side leaf-" + side;
     wrap.setAttribute("aria-hidden", "true");
-
-    createLayout(rand).forEach(function (row, index) {
-      // Egna ändringar för just det här lövet (se OVERRIDES ovan).
-      var custom = OVERRIDES[side][index];
-      if (custom) {
-        for (var key in custom) row[key] = custom[key];
+    PLACERING.forEach(function (spec, index) {
+      var s = spec;
+      if (side === "right") {
+        s = {
+          fil: BYTE_HOGER[spec.fil], x: spec.x, vinkel: spec.vinkel, längd: spec.längd, lager: spec.lager,
+          y: spec.y + HOGER_FORSKJUTNING
+        };
       }
-      var layer = row.layer;
-      var palette = layer === "back" ? GREENS_BACK : GREENS_FRONT;
-      var leaf = makeLeaf(row.shape, palette[Math.floor(rand() * palette.length)]);
-      leaf.classList.add("is-" + layer);
-      // Höger sida speglas: vinkeln blir negativ och x räknas från högerkanten.
-      leaf.style.setProperty("--y", row.y.toFixed(1) + "%");
-      leaf.style.setProperty("--x", (side === "left" ? row.x : -row.x).toFixed(1) + "px");
-      leaf.style.setProperty("--rot", (side === "left" ? row.rot : -row.rot).toFixed(1));
-      leaf.style.setProperty("--w", row.w.toFixed(1));
-      leaf.style.setProperty("--delay", (rand() * -6).toFixed(2) + "s"); // olika takt i vinden
-      wrap.appendChild(leaf);
-      leaves.push({
-        el: leaf,
-        side: side,
-        index: index,
-        angle: 0,
-        vel: 0,
-        // Hur känsligt lövet är: små löv och främre lagret rör sig mer.
-        sens: (layer === "filler" ? 1.4 : layer === "front" ? 1.1 : 0.7) * (0.7 + rand() * 0.6) * (rand() > 0.5 ? 1 : -1)
-      });
+      var item = makeLeaf(s, side, index);
+      wrap.appendChild(item.el);
+      leaves.push(item);
     });
     document.body.appendChild(wrap);
     return wrap;
   }
 
-  var left = buildSide("left", 7);
-  var right = buildSide("right", 19);
+  var left = buildSide("left");
+  var right = buildSide("right");
 
-  /* Lövens storlek anpassas efter hur mycket tom marginal det finns bredvid
-     innehållet (som är högst 76rem brett). Breda skärmar får stora löv,
-     smala skärmar mindre löv som bara sticker in vid kanten. */
+  /* Storleken anpassas efter den tomma marginalen bredvid innehållet
+     (som är högst 76rem brett): stora löv på breda skärmar, mindre på smala. */
   function sizeLeaves() {
-    var content = 76 * 16;                                  // 76rem i pixlar
-    var margin = Math.max(0, (window.innerWidth - content) / 2) + 32;
-    var k = Math.max(0.45, Math.min(1.35, margin / 158));
+    var margin = Math.max(0, (window.innerWidth - 76 * 16) / 2) + 32;
+    var k = Math.max(0.34, Math.min(1.3, margin / 190));
     left.style.setProperty("--k", k.toFixed(2));
     right.style.setProperty("--k", k.toFixed(2));
   }
   sizeLeaves();
   window.addEventListener("resize", sizeLeaves);
 
-  /* Felsökningsläge (?leafdebug): ett nummer mitt på varje löv, i ett eget
-     lager överst så att inget nummer döljs bakom andra löv. Numret är det
-     som skrivs i OVERRIDES. Vänster sida har orange nummer, höger sida ljusa. */
-  if (DEBUG) {
-    var debugLayer = document.createElement("div");
-    debugLayer.className = "leaf-debug";
-    debugLayer.setAttribute("aria-hidden", "true");
-    document.body.appendChild(debugLayer);
-
-    var placeLabels = function () {
-      debugLayer.innerHTML = "";
-      leaves.forEach(function (l) {
-        var r = l.el.getBoundingClientRect();
-        var tag = document.createElement("span");
-        tag.className = "leaf-num leaf-num-" + l.side;
-        tag.textContent = l.index;
-        tag.style.left = (r.left + r.width / 2) + "px";
-        tag.style.top = (r.top + r.height / 2) + "px";
-        debugLayer.appendChild(tag);
-      });
-    };
-    setTimeout(placeLabels, 50);
-    window.addEventListener("resize", function () { setTimeout(placeLabels, 50); });
-  }
-
   /* ------------------------------------------------------------------------
-     PRASSEL VID SCROLL
-     Varje löv har en vinkel och en hastighet. Scrollen ger en knuff
-     (impuls). En fjäder drar tillbaka lövet till viloläget och dämpningen
-     gör att svängningen avtar. Loopen körs bara medan något rör sig.
+     RÖRELSE VID SCROLL
+     Varje bildruta mäts hur långt sidan har scrollats sedan förra rutan.
+     Det jämnas ut (så att många små scrollhändelser från en styrplatta
+     inte ger darrningar) och blir en "mållutning" för löven. En mjuk fjäder
+     drar varje löv mot sin mållutning. När man slutar scrolla blir målet 0
+     och löven svänger tillbaka med en liten översväng.
      ------------------------------------------------------------------------ */
-  var STIFFNESS = 0.06;  // hur hårt fjädern drar tillbaka
-  var DAMPING = 0.12;    // hur snabbt svängningen avtar
-  var MAX_ANGLE = 7;     // största utslag i grader, så att det förblir ett prassel
-  var MAX_SPEED = 1.2;   // största vinkelhastighet per bildruta
+  var MAX_LEAN = 6;     // största lutning i grader
+  var SPRING = 0.035;   // hur snabbt lövet dras mot målet
+  var DAMPING = 0.16;   // hur snabbt svängningen avtar
+  var lastY = window.scrollY;
+  var speed = 0;        // utjämnad scrollhastighet, pixlar per bildruta
   var running = false;
-  var lastScroll = window.scrollY;
-  var drift = 0, driftVel = 0; // hela lövlagret följer med lite i scrollen
 
-  function step() {
-    var moving = false;
-    leaves.forEach(function (l) {
-      l.vel += -STIFFNESS * l.angle - DAMPING * l.vel;
-      l.vel = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, l.vel));
-      l.angle += l.vel;
-      // Mjukt tak: når lövet ytterläget studsar det tillbaka lite.
-      if (Math.abs(l.angle) > MAX_ANGLE) {
-        l.angle = Math.sign(l.angle) * MAX_ANGLE;
-        l.vel *= -0.3;
-      }
-      if (Math.abs(l.angle) > 0.02 || Math.abs(l.vel) > 0.02) moving = true;
-      l.el.style.setProperty("--sway", l.angle.toFixed(2));
-    });
-    driftVel += -0.05 * drift - 0.2 * driftVel;
-    drift += driftVel;
-    if (Math.abs(drift) > 0.05) moving = true;
-    left.style.setProperty("--drift", drift.toFixed(1) + "px");
-    right.style.setProperty("--drift", drift.toFixed(1) + "px");
-
-    if (moving) requestAnimationFrame(step);
-    else running = false;
-  }
-
-  function onScroll() {
+  function frame() {
     var y = window.scrollY;
-    var delta = Math.max(-80, Math.min(80, y - lastScroll)); // begränsa stora hopp
-    lastScroll = y;
-    // Knuffen läggs på hastigheten men begränsas, så att många snabba
-    // scrollhändelser i rad inte bygger upp ett för stort utslag.
+    var raw = y - lastY;
+    lastY = y;
+    speed += (raw - speed) * 0.12; // utjämning
+
+    // tanh ger en mjuk övre gräns: snabb scroll -> nära MAX_LEAN, aldrig mer.
+    var lean = MAX_LEAN * Math.tanh(speed / 25);
+    var moving = Math.abs(speed) > 0.02;
+
     leaves.forEach(function (l) {
-      l.vel = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, l.vel + delta * 0.02 * l.sens));
+      var target = lean * l.sens;
+      l.vel += (target - l.angle) * SPRING - l.vel * DAMPING;
+      l.angle += l.vel;
+      if (Math.abs(l.angle) > 0.01 || Math.abs(l.vel) > 0.01) moving = true;
+      applyTransform(l);
     });
-    driftVel = Math.max(-3, Math.min(3, driftVel - delta * 0.03));
-    if (!running) { running = true; requestAnimationFrame(step); }
+
+    if (moving) {
+      requestAnimationFrame(frame);
+    } else {
+      running = false;
+    }
   }
 
   if (!reduceMotion) {
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", function () {
+      if (!running) {
+        running = true;
+        requestAnimationFrame(frame);
+      }
+    }, { passive: true });
   }
 
   /* ------------------------------------------------------------------------
-     INTRO GENOM BUSKEN
+     INTERNA LÄNKAR
+     Introt ska visas när man öppnar eller laddar om startsidan, men inte
+     när man går tillbaka till den via menyn. Därför sätts en flagga när
+     man klickar på en länk inom webbplatsen. Skriptet i index.html läser
+     och tar bort flaggan. På övriga sidor tas den bort direkt.
      ------------------------------------------------------------------------ */
-  function shouldPlayIntro() {
-    if (!document.querySelector(".hero")) return false;       // bara startsidan
-    if (/[?&]intro\b/.test(location.search)) return true;      // tvinga fram med ?intro
-    if (reduceMotion) return false;
-    try {
-      if (sessionStorage.getItem("hallbartlage-intro")) return false;
-      sessionStorage.setItem("hallbartlage-intro", "1");
-    } catch (e) { /* utan lagring visas introt varje gång */ }
-    return true;
+  if (!document.getElementById("bush")) {
+    try { sessionStorage.removeItem("hallbartlage-internal"); } catch (e) { /* gör inget */ }
   }
-
-  function playIntro() {
-    var root = document.documentElement;
-    root.classList.add("intro-running");
-
-    var bush = document.createElement("div");
-    bush.className = "bush-intro";
-    bush.setAttribute("aria-hidden", "true");
-    var rand = seeded(42);
-    var shapes = ["a", "b", "c", "d"];
-    var colors = GREENS_BACK.concat(GREENS_FRONT);
-    var bushLeaves = [];
-
-    // Ett glest rutnät med slumpmässig förskjutning ger en tät, naturlig buske.
-    var cols = 7, rows = 6;
-    for (var r = 0; r < rows; r++) {
-      for (var c = 0; c < cols; c++) {
-        for (var k = 0; k < 2; k++) {
-          var x = (c + 0.5 + (rand() - 0.5) * 0.9) / cols * 100;  // % av bredden
-          var y = (r + 0.5 + (rand() - 0.5) * 0.9) / rows * 100;  // % av höjden
-          var leaf = makeLeaf(shapes[Math.floor(rand() * 4)], colors[Math.floor(rand() * colors.length)]);
-          leaf.classList.add("bush-leaf");
-          var dx = x - 50, dy = y - 50;
-          var dist = Math.sqrt(dx * dx + dy * dy);
-          leaf.style.left = x + "%";
-          leaf.style.top = y + "%";
-          leaf.style.setProperty("--w", (18 + rand() * 16).toFixed(1));        // vmin
-          leaf.style.setProperty("--rot", Math.round(rand() * 360));
-          // Vart lövet flyger: bort från mitten, mest åt sidan.
-          leaf.style.setProperty("--dx", (Math.sign(dx || 1) * (55 + rand() * 40) + dx * 0.6).toFixed(1) + "vw");
-          leaf.style.setProperty("--dy", (dy * 0.5 + (rand() - 0.5) * 20).toFixed(1) + "vh");
-          leaf.style.setProperty("--rot2", Math.round(rand() * 360 + (dx < 0 ? -90 : 90)));
-          // Löven i mitten viker undan först, som när man trycker sig igenom.
-          leaf.style.setProperty("--delay", (dist / 70 * 0.45 + rand() * 0.12).toFixed(2) + "s");
-          bush.appendChild(leaf);
-          bushLeaves.push(leaf);
-        }
-      }
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest ? e.target.closest("a[href]") : null;
+    if (link && /\.html/.test(link.getAttribute("href")) && !/^[a-z]+:/i.test(link.getAttribute("href"))) {
+      try { sessionStorage.setItem("hallbartlage-internal", "1"); } catch (err) { /* gör inget */ }
     }
-    // Ljuset i mitten som syns när löven öppnar sig.
-    var glow = document.createElement("div");
-    glow.className = "bush-glow";
-    bush.insertBefore(glow, bush.firstChild);
-    document.body.appendChild(bush);
-    // Busken täcker nu skärmen, så sidan bakom kan visas (se skriptet i <head>).
-    root.classList.remove("intro-pending");
+  });
 
-    var finished = false;
-    function finish() {
-      if (finished) return;
-      finished = true;
-      bush.remove();
+  /* ------------------------------------------------------------------------
+     INTRO GENOM BUSKEN
+     Skriptet i index.html har redan satt klassen intro-running om introt
+     ska visas. Tidslinje:
+       0,0 s  busken täcker allt och darrar lite
+       0,5 s  löven viker undan från mitten och ut åt sidorna
+       0,9 s  rubriken börjar synas
+       3,1 s  busken tas bort (alla löv har tonat ut), sidlöven glider in
+     Klick eller tangent hoppar över.
+     ------------------------------------------------------------------------ */
+  var bush = document.getElementById("bush");
+  if (bush && root.classList.contains("intro-running")) {
+    var done = false;
+    var finish = function () {
+      if (done) return;
+      done = true;
+      if (bush.parentNode) bush.parentNode.removeChild(bush);
       root.classList.remove("intro-running");
-      root.classList.add("intro-done");
+      root.classList.add("intro-reveal");
       document.removeEventListener("keydown", skip);
-    }
-    function skip() {
+    };
+    var skip = function () {
       bush.classList.add("is-skipping");
-      setTimeout(finish, 250);
-    }
-
-    // En kort paus med busken stilla, sedan delar den sig.
-    setTimeout(function () { bush.classList.add("is-parting"); }, 450);
+      root.classList.add("intro-reveal");
+      setTimeout(finish, 280);
+    };
+    setTimeout(function () { bush.classList.add("is-parting"); }, 500);
     setTimeout(function () { root.classList.add("intro-reveal"); }, 900);
-    setTimeout(finish, 2600);
+    // Sidlöven får börja glida in medan de sista buskbladen tonar ut.
+    setTimeout(function () { root.classList.add("intro-sides"); }, 2000);
+    setTimeout(finish, 3100); // när det sista lövet har tonat ut helt
     bush.addEventListener("click", skip);
     document.addEventListener("keydown", skip);
-  }
-
-  if (shouldPlayIntro()) {
-    playIntro();
-  } else {
-    document.documentElement.classList.remove("intro-pending");
-    document.documentElement.classList.add("intro-done");
   }
 })();

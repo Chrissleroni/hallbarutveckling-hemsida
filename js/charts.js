@@ -9,6 +9,9 @@
      Charts.slope(box, options)     – jämför din ordning med rätt ordning
      Charts.estimate(box, options)  – tallinje med din gissning och svaret
      Charts.dots(box, options)      – "om världen vore 100 personer"
+     Charts.line(box, options)      – linjediagram över tid (en eller flera linjer)
+     Charts.progress(box, options)  – hur långt man kommit mot ett mål
+     Charts.share(box, options)     – en stapel uppdelad i andelar (procent)
 
    Alla diagram skrivs som riktig text (etiketter och värden), så att
    skärmläsare kan läsa upp dem. Fasta texter hämtas med I18N.t().
@@ -92,7 +95,9 @@ var Charts = (function () {
         track.appendChild(ref);
       }
 
-      var value = el("span", "chart-value", fmt(item.value, options.decimals) + " " + (options.unit || ""));
+      // item.text ersätter det uträknade värdet, t.ex. "9–12" eller "nästan noll".
+      var value = el("span", "chart-value", item.text !== undefined ? item.text + " " + (options.unit || "")
+        : fmt(item.value, options.decimals) + " " + (options.unit || ""));
 
       row.appendChild(label);
       row.appendChild(track);
@@ -261,5 +266,124 @@ var Charts = (function () {
   }
 
   // Det som blir synligt utanför modulen.
-  return { bars: bars, slope: slope, estimate: estimate, dots: dots, fmt: fmt, el: el };
+
+  /* ------------------------------------------------------------------------
+     LINJEDIAGRAM över tid, ritat med SVG.
+     options:
+       series   – [{ label, points: [[år, värde], ...] }]
+       min, max – y-axelns område
+       step     – avstånd mellan linjerna på y-axeln
+       unit     – enhet efter värdet, t.ex. "%"
+       decimals – antal decimaler i etiketterna
+       xTicks   – vilka år som skrivs ut på x-axeln
+     Varje punkt får en etikett som visas när man håller pekaren över den.
+     Första och sista värdet skrivs ut direkt i diagrammet.
+     ------------------------------------------------------------------------ */
+  function line(box, options) {
+    var NS = "http://www.w3.org/2000/svg";
+    function node(tag, attrs, parent) {
+      var n = document.createElementNS(NS, tag);
+      for (var k in attrs) n.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(n);
+      return n;
+    }
+    box.innerHTML = "";
+    var wrap = el("div", "linechart");
+    box.appendChild(wrap);
+
+    function draw() {
+      wrap.innerHTML = "";
+      var w = wrap.clientWidth || 600;
+      var h = Math.round(Math.max(260, Math.min(380, w * 0.5)));
+      var m = { l: 48, r: 24, t: 24, b: 40 };
+      var all = [];
+      options.series.forEach(function (s) { all = all.concat(s.points); });
+      var x0 = Math.min.apply(null, all.map(function (p) { return p[0]; }));
+      var x1 = Math.max.apply(null, all.map(function (p) { return p[0]; }));
+      function xs(v) { return m.l + (v - x0) / (x1 - x0) * (w - m.l - m.r); }
+      function ys(v) { return h - m.b - (v - options.min) / (options.max - options.min) * (h - m.t - m.b); }
+
+      var svg = node("svg", { viewBox: "0 0 " + w + " " + h, width: w, height: h, "class": "linechart-svg", role: "img",
+        "aria-label": options.aria || "" });
+      for (var v = options.min; v <= options.max + 0.001; v += options.step) {
+        node("line", { x1: m.l, x2: w - m.r, y1: ys(v), y2: ys(v), "class": "lc-grid" }, svg);
+        node("text", { x: m.l - 8, y: ys(v) + 5, "text-anchor": "end", "class": "lc-tick" }, svg).textContent = fmt(v, 0);
+      }
+      var ticks = options.xTicks || [x0, x1];
+      if (w < 520) ticks = ticks.filter(function (t, i) { return i % 2 === 0 || t === x1; });
+      ticks.forEach(function (tv) {
+        node("text", { x: xs(tv), y: h - m.b + 24, "text-anchor": "middle", "class": "lc-tick" }, svg).textContent = tv;
+      });
+
+      options.series.forEach(function (s, si) {
+        var pts = s.points.map(function (p) { return xs(p[0]).toFixed(1) + "," + ys(p[1]).toFixed(1); }).join(" ");
+        node("polyline", { points: pts, "class": "lc-line lc-s" + si }, svg);
+        s.points.forEach(function (p, i) {
+          var dot = node("circle", { cx: xs(p[0]), cy: ys(p[1]), r: 4.5, "class": "lc-dot lc-s" + si }, svg);
+          var title = node("title", {}, dot);
+          title.textContent = p[0] + ": " + fmt(p[1], options.decimals || 0) + (options.unit || "");
+          // Första och sista värdet skrivs ut.
+          if (i === 0 || i === s.points.length - 1) {
+            node("text", { x: xs(p[0]), y: ys(p[1]) - 12, "text-anchor": i === 0 ? "start" : "end", "class": "lc-value" }, svg)
+              .textContent = fmt(p[1], options.decimals || 0) + (options.unit || "");
+          }
+        });
+      });
+      wrap.appendChild(svg);
+    }
+    draw();
+    // Rita om om bredden ändras (t.ex. när telefonen vrids).
+    if (window.ResizeObserver) {
+      var lastW = wrap.clientWidth;
+      new ResizeObserver(function () {
+        if (Math.abs(wrap.clientWidth - lastW) > 4) { lastW = wrap.clientWidth; draw(); }
+      }).observe(wrap);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     FRAMSTEG MOT ETT MÅL, t.ex. "hittills −19 %, målet är −70 %".
+     options: done, goal (positiva tal), doneLabel, goalLabel, leftLabel
+     ------------------------------------------------------------------------ */
+  function progress(box, options) {
+    box.innerHTML = "";
+    var wrap = el("div", "progress-goal");
+    var track = el("div", "pg-track");
+    var done = el("div", "pg-done");
+    done.style.width = "0%";
+    done.appendChild(el("span", "pg-done-label", options.doneLabel));
+    track.appendChild(done);
+    track.appendChild(el("span", "pg-left-label", options.leftLabel));
+    wrap.appendChild(track);
+    var scale = el("div", "pg-scale");
+    scale.appendChild(el("span", "", "0"));
+    scale.appendChild(el("span", "", options.goalLabel));
+    wrap.appendChild(scale);
+    box.appendChild(wrap);
+    growLater([{ bar: done, width: options.done / options.goal * 100 }]);
+  }
+
+  /* ------------------------------------------------------------------------
+     EN STAPEL UPPDELAD I ANDELAR, t.ex. lastbil 52,5 %, sjöfart 27 %.
+     options: items [{ id, label, value }] i procent, decimals
+     ------------------------------------------------------------------------ */
+  function share(box, options) {
+    box.innerHTML = "";
+    var bar = el("div", "share-bar");
+    var legend = el("ul", "share-legend");
+    options.items.forEach(function (item, i) {
+      var part = el("span", "share-part sp-" + i);
+      part.style.width = item.value + "%";
+      part.setAttribute("aria-hidden", "true");
+      bar.appendChild(part);
+      var li = el("li", "sp-" + i);
+      li.innerHTML = '<span class="share-swatch" aria-hidden="true"></span>' + item.label +
+        ' <strong>' + fmt(item.value, options.decimals || 0) + ' %</strong>';
+      legend.appendChild(li);
+    });
+    box.appendChild(bar);
+    box.appendChild(legend);
+  }
+
+  return { bars: bars, slope: slope, estimate: estimate, dots: dots, line: line, progress: progress, share: share, fmt: fmt, el: el };
 })();

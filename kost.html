@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="meta.kost.title">Kost – Hållbart läge</title>
+  <meta name="description" content="Om hur det vi äter påverkar markanvändning, transporter och biologisk mångfald." data-i18n-content="meta.kost.desc">
+  <!-- Gemensam stilmall för alla sidor. Typsnittet är Times New Roman, som
+       finns på alla datorer, så inget behöver laddas ned. -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="area-kost">
+
+  <a class="skip-link" href="#main" data-i18n="nav.skip">Hoppa till innehållet</a>
+
+  <!-- Sidhuvud med logotyp, språkväljare och meny. Samma på alla sidor.
+       Logotypen länkar till startsidan. Alla knappar har text. -->
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      hållbart läge
+    </a>
+    <!-- Språkväljare. Knapparna kopplas i js/i18n.js (I18N.apply). -->
+    <div class="lang-switch" role="group" aria-label="Välj språk" data-i18n-aria="nav.langGroup">
+      <button type="button" data-lang="sv" lang="sv" aria-label="Svenska">sv</button>
+      <button type="button" data-lang="en" lang="en" aria-label="English">en</button>
+      <button type="button" data-lang="es" lang="es" aria-label="Español">es</button>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n="nav.menu">Meny</button>
+    <nav id="site-nav" class="site-nav" aria-label="Huvudmeny" data-i18n-aria="nav.label">
+      <a href="index.html" data-i18n="nav.start">Start</a>
+      <a href="kost.html" class="area-kost" aria-current="page" data-i18n="nav.kost">Kost</a>
+      <a href="energi.html" class="area-energi" data-i18n="nav.energi">Energi</a>
+      <a href="transport.html" class="area-transport" data-i18n="nav.transport">Transport</a>
+      <a href="social.html" class="area-social" data-i18n="nav.social">Social</a>
+      <a href="spel.html" class="nav-play" data-i18n="nav.spel">Quiz</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <header class="area-hero">
+      <div class="area-hero-inner">
+        <div>
+          <p class="eyebrow-dot" data-i18n="area.n1">Område 1 av 4</p>
+          <h1 data-i18n="kost.h1"><span class="serif">Kost.</span> Det som hamnar på tallriken</h1>
+          <p class="lead" data-i18n="kost.lead">Vad vi äter påverkar hur mycket mark jordbruket behöver, hur långt maten fraktas och hur det går för bina.</p>
+        </div>
+        <div class="area-hero-img"><img src="img/kost.svg" alt="En tallrik med kniv och gaffel, ett grönt blad, ärtor och en ostbit." data-i18n-alt="kost.img" width="320" height="260"></div>
+      </div>
+    </header>
+
+    <article class="prose">
+      <h2 id="mark" data-i18n="kost.h.mark">Marken räcker inte till allt</h2>
+      <p data-i18n="kost.p1">Jordens befolkning växer, och därför blir marken en begränsad resurs. Jordbruket kräver mycket mark. Därför behöver vi ett jordbruk som använder så lite mark som möjligt.</p>
+      <p data-i18n="kost.p2">Trofinivån visar var en organism finns i näringskedjan. Växter är längst ned. Sedan kommer djur som äter växter, och sist djur som äter andra djur. Ju högre upp i kedjan, desto mer mark behövs.</p>
+      <p data-i18n="kost.p3">En kost med livsmedel från en låg trofinivå kräver alltså mindre mark. Om vi äter mer veganskt behöver vi mindre mark än om vi äter animaliska produkter.</p>
+      <figure class="figure">
+        <p class="figure-title" data-i18n="kost.f1.title">Bara en liten del av energin går vidare</p>
+        <p class="figure-sub" data-i18n="kost.f1.sub">Vid varje steg i näringskedjan går ungefär 90 procent av energin förlorad, till exempel som värme. Därför behövs mycket mer växter, och mark, för att få fram mat från djur.</p>
+        <svg class="pyramid" viewBox="0 0 460 300" role="img" aria-label="Energipyramid med tre nivåer. Växter längst ned har 100 procent av energin. Växtätare i mitten får ungefär 10 procent. Köttätare högst upp får ungefär 1 procent." data-i18n-aria="pyr.aria">
+          <path d="M20 280 L440 280 L370 200 L90 200 Z" class="pyr-1"/>
+          <path d="M94 196 L366 196 L300 118 L160 118 Z" class="pyr-2"/>
+          <path d="M164 114 L296 114 L230 30 Z" class="pyr-3"/>
+          <text x="230" y="238" class="pyr-label" data-i18n="pyr.l1">Växter: 100 %</text>
+          <text x="230" y="258" class="pyr-sub" data-i18n="pyr.s1">producenter</text>
+          <text x="230" y="160" class="pyr-label" data-i18n="pyr.l2">Växtätare: ca 10 %</text>
+          <text x="230" y="98" class="pyr-label pyr-top" data-i18n="pyr.l3">ca 1 %</text>
+        </svg>
+        <p class="figure-caption" data-i18n="kost.f1.cap">Bild: gruppen.</p>
+        <p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://education.nationalgeographic.org/resource/energy-flow-and-10-percent-rule/" target="_blank" rel="noopener" data-i18n="src.natgeo">National Geographic Education: Energy flow and the 10 percent rule</a>, <a href="https://biologi.ugglansno.se/naringspyramiden/" target="_blank" rel="noopener" data-i18n="src.ugglan">Ugglans Biologi: Näringspyramiden</a></p>
+      </figure>
+      <h2 id="protein" data-i18n="kost.h.protein">Komplett protein i vegansk kost</h2>
+      <p data-i18n="kost.p4">Vegansk kost har också sina utmaningar. Många veganska proteinkällor ger inte ett komplett protein på egen hand.</p>
+      <p data-i18n="kost.p5">Ett protein är komplett om det har tillräckligt av alla essentiella aminosyror. Det är de aminosyror som kroppen inte kan bilda själv. Därför är det bra att kombinera olika proteinkällor.</p>
+      <p data-i18n="kost.p6">En vanlig kombination är baljväxter och spannmål. Spannmål har mycket av aminosyrorna cystein och metionin, som det finns lite av i baljväxter. Baljväxter har mycket lysin, som det finns lite av i spannmål.</p>
+      <figure class="figure">
+        <p class="figure-title" data-i18n="kost.f2.title">Två grupper som kompletterar varandra</p>
+        <div class="protein" role="group" aria-label="Baljväxter och spannmål kompletterar varandra" data-i18n-aria="prot.aria">
+          <div class="prot-card prot-a">
+            <p class="prot-title" data-i18n="prot.a.t">Baljväxter</p>
+            <p class="prot-ex" data-i18n="prot.a.ex">bönor, linser, ärtor</p>
+            <p data-i18n="prot.a.rich"><strong>Mycket:</strong> lysin</p>
+            <p data-i18n="prot.a.low"><strong>Lite:</strong> metionin och cystein</p>
+          </div>
+          <span class="prot-op" aria-hidden="true">+</span>
+          <div class="prot-card prot-b">
+            <p class="prot-title" data-i18n="prot.b.t">Spannmål</p>
+            <p class="prot-ex" data-i18n="prot.b.ex">ris, havre, vete</p>
+            <p data-i18n="prot.b.rich"><strong>Mycket:</strong> metionin och cystein</p>
+            <p data-i18n="prot.b.low"><strong>Lite:</strong> lysin</p>
+          </div>
+          <span class="prot-op" aria-hidden="true">=</span>
+          <div class="prot-card prot-c">
+            <p class="prot-title" data-i18n="prot.c.t">Komplett protein</p>
+            <p data-i18n="prot.c.text">Tillsammans ger de tillräckligt av alla essentiella aminosyror.</p>
+          </div>
+        </div>
+        <p class="figure-caption" data-i18n="kost.f2.cap">Bild: gruppen.</p>
+        <p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://fragor.livsmedelsverket.se/org/livsmedelsverket/d/fullvardigt-protein/" target="_blank" rel="noopener" data-i18n="src.slvFull">Livsmedelsverket: Hur får man i sig fullvärdigt protein som vegan?</a></p>
+      </figure>
+      <h2 id="lokalt" data-i18n="kost.h.lokalt">Ät lokalt och odla smart</h2>
+      <p data-i18n="kost.p7">Att äta lokalt är också viktigt, eftersom det minskar onödiga transporter. Då behöver vi äta mer av det som går att odla där vi bor.</p>
+      <p data-i18n="kost.p8">Om Sverige ska bli mer självförsörjande behöver vi odla smart. I norr är växtsäsongen kort, och många grödor går inte att odla där. De grödor som klarar ett nordligt klimat bör därför odlas i norr. Södra Sverige kan satsa på det som inte går att odla längre norrut.</p>
+      <p data-i18n="kost.p9">Vi behöver också forskning om nya grödor som tål ett kallare klimat. Djurhållning kan vara bra i norr. Där kan man odla gräs som djuren äter, på mark där det inte går att odla mat åt människor.</p>
+      <figure class="figure">
+        <p class="figure-title" data-i18n="kost.f3.title">Sveriges odlingsförutsättningar</p>
+        <p class="figure-sub" data-i18n="kost.f3.sub">Exempel på grödor som passar klimatet i norra och södra Sverige.</p>
+        <div class="crop-map">
+          <ul class="crop-list crop-north">
+            <li class="crop-head" data-i18n="map.n.t">Norra Sverige</li>
+            <li class="crop-climate" data-i18n="map.n.c">Kortare växtsäsong, ljusa sommarnätter och god tillgång på vatten.</li>
+            <li data-i18n="map.n.1">Vall och foder</li>
+            <li data-i18n="map.n.2">Korn och havre</li>
+            <li data-i18n="map.n.3">Potatis och rotfrukter</li>
+          </ul>
+          <svg class="sweden" viewBox="0 0 200 420" role="img" aria-label="Karta över Sverige, delad i en nordlig och en sydlig del ungefär vid den 61:a breddgraden." data-i18n-aria="map.aria">
+            <defs>
+              <clipPath id="clip-north"><rect x="0" y="0" width="200" height="252"/></clipPath>
+              <clipPath id="clip-south"><rect x="0" y="252" width="200" height="420"/></clipPath>
+            </defs>
+            <path d="M163.1 110.3 L149.5 131.2 L151.7 149.6 L129.3 173.7 L102.1 199.5 L91.8 241.8 L101.8 262.9 L115.3 279.5 L102.4 313.4 L87.7 320.4 L82.4 370.8 L74.4 398.9 L57.3 396.0 L49.3 419.8 L33.0 421.1 L28.5 392.8 L16.7 358.7 L6.0 316.3 L12.2 299.0 L23.9 278.5 L28.6 243.2 L19.6 228.0 L18.7 188.2 L27.9 160.0 L41.9 160.5 L46.8 148.6 L41.6 138.4 L63.5 96.2 L77.6 62.9 L86.9 41.6 L100.4 41.7 L104.1 25.0 L130.7 29.8 L132.7 10.0 L141.5 8.8 L160.3 23.5 L182.2 43.9 L182.6 90.1 L187.4 101.8 L163.1 110.3 Z M91.0 360.4 L93.1 362.2 L82.1 396.6 L81.2 385.3 L91.0 360.4 Z M123.3 343.2 L115.5 352.5 L115.8 358.7 L118.2 358.7 L117.6 360.9 L114.0 362.8 L114.2 365.9 L110.7 368.2 L108.7 374.2 L105.7 375.3 L106.9 368.7 L105.2 364.0 L106.4 360.2 L105.6 355.6 L113.5 344.1 L118.9 343.8 L119.8 342.2 L123.6 342.1 L123.3 343.2 Z M144.3 167.3 L147.4 167.1 L146.1 170.5 L144.0 174.6 L142.2 174.3 L143.9 170.6 L143.7 168.6 L144.3 167.3 Z " class="map-north" clip-path="url(#clip-north)"/>
+            <path d="M163.1 110.3 L149.5 131.2 L151.7 149.6 L129.3 173.7 L102.1 199.5 L91.8 241.8 L101.8 262.9 L115.3 279.5 L102.4 313.4 L87.7 320.4 L82.4 370.8 L74.4 398.9 L57.3 396.0 L49.3 419.8 L33.0 421.1 L28.5 392.8 L16.7 358.7 L6.0 316.3 L12.2 299.0 L23.9 278.5 L28.6 243.2 L19.6 228.0 L18.7 188.2 L27.9 160.0 L41.9 160.5 L46.8 148.6 L41.6 138.4 L63.5 96.2 L77.6 62.9 L86.9 41.6 L100.4 41.7 L104.1 25.0 L130.7 29.8 L132.7 10.0 L141.5 8.8 L160.3 23.5 L182.2 43.9 L182.6 90.1 L187.4 101.8 L163.1 110.3 Z M91.0 360.4 L93.1 362.2 L82.1 396.6 L81.2 385.3 L91.0 360.4 Z M123.3 343.2 L115.5 352.5 L115.8 358.7 L118.2 358.7 L117.6 360.9 L114.0 362.8 L114.2 365.9 L110.7 368.2 L108.7 374.2 L105.7 375.3 L106.9 368.7 L105.2 364.0 L106.4 360.2 L105.6 355.6 L113.5 344.1 L118.9 343.8 L119.8 342.2 L123.6 342.1 L123.3 343.2 Z M144.3 167.3 L147.4 167.1 L146.1 170.5 L144.0 174.6 L142.2 174.3 L143.9 170.6 L143.7 168.6 L144.3 167.3 Z " class="map-south" clip-path="url(#clip-south)"/>
+            <line x1="0" x2="200" y1="252" y2="252" class="map-split"/>
+          </svg>
+          <ul class="crop-list crop-south">
+            <li class="crop-head" data-i18n="map.s.t">Södra Sverige</li>
+            <li class="crop-climate" data-i18n="map.s.c">Längre växtsäsong och varmare väder för krävande grödor.</li>
+            <li data-i18n="map.s.1">Höstvete och vårvete</li>
+            <li data-i18n="map.s.2">Raps och sockerbetor</li>
+            <li data-i18n="map.s.3">Baljväxter och grönsaker</li>
+            <li data-i18n="map.s.4">Frukt och bär</li>
+          </ul>
+        </div>
+        <p class="figure-caption" data-i18n="kost.f3.cap">Bild: gruppen, efter en skiss av Herman. Kartan bygger på Natural Earth (fri att använda).</p>
+      </figure>
+      <h2 id="mangfald" data-i18n="kost.h.mangfald">Undvik monokultur</h2>
+      <p data-i18n="kost.p10">Ett hållbart jordbruk stör den lokala naturen så lite som möjligt. Därför är det viktigt att undvika monokultur, alltså att odla en enda gröda på stora ytor.</p>
+      <p data-i18n="kost.p11">Monokultur är dåligt för pollinatörer som bin. Bin behöver nämligen en varierad kost, precis som vi. Om ett bisamhälle bara har åkrar med en enda gröda omkring sig hittar bina inte varierad mat.</p>
+      <p data-i18n="kost.p12">Om pollinatörerna försvinner lider hela ekosystemet, eftersom de fyller en viktig funktion.</p><p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://www.naturvardsverket.se/amnesomraden/pollinering/vilda-pollinatorer-och-pollinering/vilda-pollinatorer/" target="_blank" rel="noopener" data-i18n="src.nvPollinator">Naturvårdsverket: Vilda pollinatörer</a></p>
+      <!-- Uppmaning: testa dig på just det här området i quizen -->
+      <div class="cta-band">
+        <p data-i18n="cta.kost">Vet du vilken kost som kräver minst mark?</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="spel.html#kost"><span data-i18n="cta.kost.btn">Gör quizen om kost</span> <span class="btn-mark" aria-hidden="true"></span></a>
+          <a class="btn btn-secondary" href="index.html" data-i18n="cta.back">Tillbaka till startsidan</a>
+        </div>
+      </div>
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title" data-i18n="src.title">Källor</h2>
+        <ul>
+          <li><a href="https://biologi.ugglansno.se/naringspyramiden/" target="_blank" rel="noopener" data-i18n="src.ugglan">Ugglans Biologi: Näringspyramiden</a></li>
+          <li><a href="https://undervisning.ehinger.nu/amnen/biologi-1/lektioner/ekologi/energiflodet-i-ekosystemet.html" target="_blank" rel="noopener" data-i18n="src.ehinger">Magnus Ehinger: Energiflödet i ekosystemet</a></li>
+          <li><a href="https://education.nationalgeographic.org/resource/energy-flow-and-10-percent-rule/" target="_blank" rel="noopener" data-i18n="src.natgeo">National Geographic Education: Energy flow and the 10 percent rule</a></li>
+          <li><a href="https://www.livsmedelsverket.se/livsmedel-och-innehall/naringsamne/protein/" target="_blank" rel="noopener" data-i18n="src.slvProtein">Livsmedelsverket: Protein</a></li>
+          <li><a href="https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/vegansk-mat/" target="_blank" rel="noopener" data-i18n="src.slvVegan">Livsmedelsverket: Vegansk mat</a></li>
+          <li><a href="https://fragor.livsmedelsverket.se/org/livsmedelsverket/d/fullvardigt-protein/" target="_blank" rel="noopener" data-i18n="src.slvFull">Livsmedelsverket: Hur får man i sig fullvärdigt protein som vegan?</a></li>
+          <li><a href="https://www.naturvardsverket.se/amnesomraden/pollinering/vilda-pollinatorer-och-pollinering/vilda-pollinatorer/" target="_blank" rel="noopener" data-i18n="src.nvPollinator">Naturvårdsverket: Vilda pollinatörer</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+
+  <!-- Sidfot -->
+  <footer class="site-footer">
+    <p data-i18n="foot.1">Hållbart läge är en prototyp för en webbkurs om hållbar utveckling, gjord för InfoHållbar AB på uppdrag av Yttersjö kommun.</p>
+    <p data-i18n="foot.2">Texter: Herman (Kost), Andi (Energi), Minh (Transport) och Chris (Social). Källor anges under varje diagram och längst ned på varje sida. Alla bilder och diagram är gjorda av gruppen.</p>
+  </footer>
+
+  <!-- Skripten laddas i den här ordningen eftersom de bygger på varandra:
+       leaves.js (löven) -> i18n.js (språkmotor) -> lang/*.js (texter)
+       -> data.js (källor, diagramdata, quiz) -> charts.js (diagram)
+       -> explore.js (källrader, bubblor i quizen) -> sidans egna skript -->
+  <script src="js/leaves.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/lang/sv.js"></script>
+  <script src="js/lang/en.js"></script>
+  <script src="js/lang/es.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/explore.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

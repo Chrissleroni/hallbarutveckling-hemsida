@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" role="img" aria-labelledby="t">
+  <!-- Illustration för sidan Energi: en sol, ett vindkraftverk och en vattendroppe,
+       tre förnybara energikällor. Egen illustration för prototypen. -->
+  <title id="t">En sol, ett vindkraftverk och en vattendroppe</title>
+  <!-- Sol -->
+  <circle cx="78" cy="78" r="34" fill="#E3B35E"/>
+  <g stroke="#E3B35E" stroke-width="6" stroke-linecap="round">
+    <path d="M78 26v-14M78 144v-14M26 78h-14M144 78h-14M41 41l-10-10M125 125l-10-10M41 115l-10 10M125 41l-10 10"/>
+  </g>
+  <!-- Mark -->
+  <path d="M0 230c60-18 120-18 180-6s110 10 140-2v38H0z" fill="#3A302A"/>
+  <!-- Vindkraftverk -->
+  <path d="M226 228l6-138h6l6 138z" fill="#EFE3D6"/>
+  <circle cx="235" cy="88" r="7" fill="#EFE3D6"/>
+  <g fill="#EFE3D6">
+    <path d="M233 84c-6-26-6-50 2-66 5 16 5 40 2 66z"/>
+    <path d="M239 90c25 9 45 22 54 37-17-3-38-15-56-33z"/>
+    <path d="M231 91c-20 17-41 28-58 30 9-14 30-27 56-34z"/>
+  </g>
+  <!-- Vattendroppe -->
+  <path d="M120 150c18 24 30 40 30 56 0 18-13 30-30 30s-30-12-30-30c0-16 12-32 30-56z" fill="#7FB6C4"/>
+  <path d="M104 206c0 9 5 16 13 19" stroke="#EFE3D6" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>

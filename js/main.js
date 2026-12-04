@@ -10,7 +10,6 @@
 
 /* 0. Översätt direkt. Skripten ligger sist i <body>, så hela sidan finns
    redan, och webbläsaren hinner inte visa den svenska texten först. */
-I18N.apply();
 
 document.addEventListener("DOMContentLoaded", function () {
   setupMenu();
@@ -37,9 +36,9 @@ function setupMenu() {
    2. DIAGRAM PÅ SIDORNA
    I HTML skriver man t.ex. <div data-chart="sectors"></div>.
    Här kopplas varje namn till data i DATA.charts och till rätt diagramtyp.
-   Texter som "Mål 2030" hämtas med I18N.t() från js/lang/*.js.
+   Texter som "Mål 2030" hämtas med TEXT.t() från js/texter.js.
    -------------------------------------------------------------------------- */
-var t = I18N.t;
+var t = TEXT.t;
 var C = DATA.charts;
 var PAGE_CHARTS = {
 

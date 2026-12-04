@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="meta.spel.title">Quiz – Hållbart läge</title>
-  <meta name="description" content="Testa dina kunskaper om hållbar utveckling: kost, energi, transport och social hållbarhet." data-i18n-content="meta.spel.desc">
+  <title>Quiz – Hållbart läge</title>
+  <meta name="description" content="Testa dina kunskaper om hållbar utveckling: kost, energi, transport och social hållbarhet.">
   <!-- Gemensam stilmall för alla sidor. Typsnittet är Times New Roman, som
        finns på alla datorer, så inget behöver laddas ned. -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="">
 
-  <a class="skip-link" href="#main" data-i18n="nav.skip">Hoppa till innehållet</a>
+  <a class="skip-link" href="#main">Hoppa till innehållet</a>
 
   <!-- Sidhuvud med logotyp, språkväljare och meny. Samma på alla sidor.
        Logotypen länkar till startsidan. Alla knappar har text. -->
@@ -20,45 +20,36 @@
       <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
       hållbart läge
     </a>
-    <!-- Språkväljare. Knapparna kopplas i js/i18n.js (I18N.apply). -->
-    <div class="lang-switch" role="group" aria-label="Välj språk" data-i18n-aria="nav.langGroup">
-      <button type="button" data-lang="sv" lang="sv" aria-label="Svenska">sv</button>
-      <button type="button" data-lang="en" lang="en" aria-label="English">en</button>
-      <button type="button" data-lang="es" lang="es" aria-label="Español">es</button>
-    </div>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n="nav.menu">Meny</button>
-    <nav id="site-nav" class="site-nav" aria-label="Huvudmeny" data-i18n-aria="nav.label">
-      <a href="index.html" data-i18n="nav.start">Start</a>
-      <a href="kost.html" class="area-kost" data-i18n="nav.kost">Kost</a>
-      <a href="energi.html" class="area-energi" data-i18n="nav.energi">Energi</a>
-      <a href="transport.html" class="area-transport" data-i18n="nav.transport">Transport</a>
-      <a href="social.html" class="area-social" data-i18n="nav.social">Social</a>
-      <a href="spel.html" class="nav-play" aria-current="page" data-i18n="nav.spel">Quiz</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Meny</button>
+    <nav id="site-nav" class="site-nav" aria-label="Huvudmeny">
+      <a href="index.html">Start</a>
+      <a href="kost.html" class="area-kost">Kost</a>
+      <a href="energi.html" class="area-energi">Energi</a>
+      <a href="transport.html" class="area-transport">Transport</a>
+      <a href="social.html" class="area-social">Social</a>
+      <a href="spel.html" class="nav-play" aria-current="page">Quiz</a>
     </nav>
   </header>
 
   <main id="main" class="game-wrap">
     <!-- Hela quizen ritas här av js/game.js. Texten nedan syns bara om JavaScript är avstängt. -->
     <div id="game">
-      <p data-i18n="game.nojs">Quizen behöver JavaScript. Slå på JavaScript i din webbläsare för att spela.</p>
+      <p>Quizen behöver JavaScript. Slå på JavaScript i din webbläsare för att spela.</p>
     </div>
   </main>
 
   <!-- Sidfot -->
   <footer class="site-footer">
-    <p data-i18n="foot.1">Hållbart läge är en prototyp för en webbkurs om hållbar utveckling, gjord för InfoHållbar AB på uppdrag av Yttersjö kommun.</p>
-    <p data-i18n="foot.2">Texter: Herman (Kost), Andi (Energi), Minh (Transport) och Chris (Social). Källor anges under varje diagram och längst ned på varje sida. Alla bilder och diagram är gjorda av gruppen.</p>
+    <p>Hållbart läge är en prototyp för en webbkurs om hållbar utveckling, gjord för InfoHållbar AB på uppdrag av Yttersjö kommun.</p>
+    <p>Texter: Herman (Kost), Andi (Energi), Minh (Transport) och Chris (Social). Källor anges under varje diagram och längst ned på varje sida. Alla bilder och diagram är gjorda av gruppen.</p>
   </footer>
 
   <!-- Skripten laddas i den här ordningen eftersom de bygger på varandra:
-       leaves.js (löven) -> i18n.js (språkmotor) -> lang/*.js (texter)
+       leaves.js (löven) -> texter.js (fasta texter)
        -> data.js (källor, diagramdata, quiz) -> charts.js (diagram)
        -> explore.js (källrader, bubblor i quizen) -> sidans egna skript -->
   <script src="js/leaves.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/lang/sv.js"></script>
-  <script src="js/lang/en.js"></script>
-  <script src="js/lang/es.js"></script>
+  <script src="js/texter.js"></script>
   <script src="js/data.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/explore.js"></script>

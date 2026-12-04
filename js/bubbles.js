@@ -22,7 +22,7 @@
 
 var Bubbles = (function () {
 
-  var t = I18N.t;
+  var t = TEXT.t;
   var fmt = Charts.fmt;
   var SVG = "http://www.w3.org/2000/svg";
   var REGIONS = ["af", "am", "as", "eu", "oc"];
@@ -103,7 +103,7 @@ var Bubbles = (function () {
      Finns det inte används det engelska namnet från datan. */
   var countryName = (function () {
     var dn = null;
-    try { dn = new Intl.DisplayNames([I18N.lang()], { type: "region" }); } catch (e) { /* stöds inte */ }
+    try { dn = new Intl.DisplayNames(["sv"], { type: "region" }); } catch (e) { /* stöds inte */ }
     return function (c) {
       if (!dn) return c.n;
       try { return dn.of(c.a2) || c.n; } catch (e) { return c.n; }
@@ -189,7 +189,7 @@ var Bubbles = (function () {
     var placeholder = Charts.el("option", "", t("bub.follow") + "…");
     placeholder.value = "";
     select.appendChild(placeholder);
-    countries.slice().sort(function (a, b) { return a.name.localeCompare(b.name, I18N.locale()); })
+    countries.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "sv-SE"); })
       .forEach(function (c) {
         var o = Charts.el("option", "", c.name);
         o.value = c.id;

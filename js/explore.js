@@ -23,7 +23,7 @@ var Explore = (function () {
     var s = DATA.sources[key];
     if (!s) return;
     var p = Charts.el("p", "source");
-    p.appendChild(document.createTextNode(I18N.t("source") + " "));
+    p.appendChild(document.createTextNode(TEXT.t("source") + " "));
     var a = Charts.el("a", "", s.name);
     a.href = s.url;
     a.target = "_blank";

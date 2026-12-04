@@ -14,7 +14,7 @@
      Charts.share(box, options)     – en stapel uppdelad i andelar (procent)
 
    Alla diagram skrivs som riktig text (etiketter och värden), så att
-   skärmläsare kan läsa upp dem. Fasta texter hämtas med I18N.t().
+   skärmläsare kan läsa upp dem. Fasta texter hämtas med TEXT.t().
    Datan som skickas in (etiketter, enheter) är redan översatt.
    ========================================================================== */
 
@@ -23,7 +23,7 @@ var Charts = (function () {
   /* Formaterar ett tal enligt valt språk, t.ex. 1234.5 ->
      "1 234,5" (svenska), "1,234.5" (engelska), "1234,5" (spanska). */
   function fmt(value, decimals) {
-    return Number(value).toLocaleString(I18N.locale(), {
+    return Number(value).toLocaleString("sv-SE", {
       minimumFractionDigits: decimals || 0,
       maximumFractionDigits: decimals || 0
     });
@@ -182,17 +182,17 @@ var Charts = (function () {
     });
     mid.appendChild(svg);
 
-    wrap.appendChild(column(I18N.t("chart.yourOrder"), options.userOrder, "user"));
+    wrap.appendChild(column(TEXT.t("chart.yourOrder"), options.userOrder, "user"));
     wrap.appendChild(mid);
-    wrap.appendChild(column(I18N.t("chart.trueOrder"), options.trueOrder, "true"));
+    wrap.appendChild(column(TEXT.t("chart.trueOrder"), options.trueOrder, "true"));
     box.appendChild(wrap);
 
     // Förklaring av färgerna.
     var legend = el("p", "slope-legend");
     legend.innerHTML =
-      '<span class="key diff-0">' + I18N.t("chart.diff0") + '</span>' +
-      '<span class="key diff-1">' + I18N.t("chart.diff1") + '</span>' +
-      '<span class="key diff-2">' + I18N.t("chart.diff2") + '</span>';
+      '<span class="key diff-0">' + TEXT.t("chart.diff0") + '</span>' +
+      '<span class="key diff-1">' + TEXT.t("chart.diff1") + '</span>' +
+      '<span class="key diff-2">' + TEXT.t("chart.diff2") + '</span>';
     box.appendChild(legend);
   }
 
@@ -218,11 +218,11 @@ var Charts = (function () {
 
     var guess = el("div", "estimate-mark is-guess");
     guess.style.left = pos(options.guess) + "%";
-    guess.appendChild(el("span", "estimate-label", I18N.t("chart.you") + ": " + fmt(options.guess, options.decimals) + " " + options.unit));
+    guess.appendChild(el("span", "estimate-label", TEXT.t("chart.you") + ": " + fmt(options.guess, options.decimals) + " " + options.unit));
 
     var answer = el("div", "estimate-mark is-answer");
     answer.style.left = pos(options.answer) + "%";
-    answer.appendChild(el("span", "estimate-label", I18N.t("chart.answer") + ": " + fmt(options.answer, options.decimals) + " " + options.unit));
+    answer.appendChild(el("span", "estimate-label", TEXT.t("chart.answer") + ": " + fmt(options.answer, options.decimals) + " " + options.unit));
 
     track.appendChild(guess);
     track.appendChild(answer);
@@ -245,7 +245,7 @@ var Charts = (function () {
     box.innerHTML = "";
     var grid = el("div", "dots");
     grid.setAttribute("role", "img");
-    grid.setAttribute("aria-label", I18N.t("chart.dotsAria", {
+    grid.setAttribute("aria-label", TEXT.t("chart.dotsAria", {
       on: options.filled, onLabel: options.filledLabel,
       off: 100 - options.filled, offLabel: options.emptyLabel
     }));

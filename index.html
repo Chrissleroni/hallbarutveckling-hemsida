@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="meta.index.title">Hållbart läge – en kurs om hållbar utveckling</title>
-  <meta name="description" content="Lär dig om hållbar utveckling inom kost, energi, transport och social hållbarhet, och testa dig i en quiz." data-i18n-content="meta.index.desc">
+  <title>Hållbart läge – en kurs om hållbar utveckling</title>
+  <meta name="description" content="Lär dig om hållbar utveckling inom kost, energi, transport och social hållbarhet, och testa dig i en quiz.">
   <!-- Gemensam stilmall för alla sidor. Typsnittet är Times New Roman, som
        finns på alla datorer, så inget behöver laddas ned. -->
   <link rel="stylesheet" href="css/style.css">
@@ -72,7 +72,29 @@
     <img class="bush-leaf" src="img/leaves/ormbunke.svg" alt="" style="left:84.4%;top:85.2%;--h:39;--rot:101;--dx:86vw;--dy:9vh;--rot2:333;--delay:0.39s">
     <img class="bush-leaf" src="img/leaves/hjarta.svg" alt="" style="left:96.3%;top:89.2%;--h:39;--rot:356;--dx:101vw;--dy:18vh;--rot2:165;--delay:0.47s">
     <img class="bush-leaf" src="img/leaves/monstera.svg" alt="" style="left:86.5%;top:94.5%;--h:53;--rot:112;--dx:88vw;--dy:31vh;--rot2:355;--delay:0.43s">
-  <a class="skip-link" href="#main" data-i18n="nav.skip">Hoppa till innehållet</a>
+  </div>
+  <script>
+    (function () {
+      var force = /[?&]intro\b/.test(location.search);
+      var play = true;
+      try {
+        if (sessionStorage.getItem("hallbartlage-internal")) play = false;
+        sessionStorage.removeItem("hallbartlage-internal");
+      } catch (e) {}
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) play = false;
+      if (force) play = true;
+      var bush = document.getElementById("bush");
+      if (!play) { bush.parentNode.removeChild(bush); return; }
+      document.documentElement.classList.add("intro-running");
+      // Säkerhetsspärr: om resten av skripten inte skulle laddas visas sidan ändå.
+      setTimeout(function () {
+        document.documentElement.classList.remove("intro-running");
+        if (bush.parentNode) bush.parentNode.removeChild(bush);
+      }, 6000);
+    })();
+  </script>
+
+  <a class="skip-link" href="#main">Hoppa till innehållet</a>
 
   <!-- Sidhuvud med logotyp, språkväljare och meny. Samma på alla sidor.
        Logotypen länkar till startsidan. Alla knappar har text. -->
@@ -81,20 +103,14 @@
       <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
       hållbart läge
     </a>
-    <!-- Språkväljare. Knapparna kopplas i js/i18n.js (I18N.apply). -->
-    <div class="lang-switch" role="group" aria-label="Välj språk" data-i18n-aria="nav.langGroup">
-      <button type="button" data-lang="sv" lang="sv" aria-label="Svenska">sv</button>
-      <button type="button" data-lang="en" lang="en" aria-label="English">en</button>
-      <button type="button" data-lang="es" lang="es" aria-label="Español">es</button>
-    </div>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n="nav.menu">Meny</button>
-    <nav id="site-nav" class="site-nav" aria-label="Huvudmeny" data-i18n-aria="nav.label">
-      <a href="index.html" aria-current="page" data-i18n="nav.start">Start</a>
-      <a href="kost.html" class="area-kost" data-i18n="nav.kost">Kost</a>
-      <a href="energi.html" class="area-energi" data-i18n="nav.energi">Energi</a>
-      <a href="transport.html" class="area-transport" data-i18n="nav.transport">Transport</a>
-      <a href="social.html" class="area-social" data-i18n="nav.social">Social</a>
-      <a href="spel.html" class="nav-play" data-i18n="nav.spel">Quiz</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Meny</button>
+    <nav id="site-nav" class="site-nav" aria-label="Huvudmeny">
+      <a href="index.html" aria-current="page">Start</a>
+      <a href="kost.html" class="area-kost">Kost</a>
+      <a href="energi.html" class="area-energi">Energi</a>
+      <a href="transport.html" class="area-transport">Transport</a>
+      <a href="social.html" class="area-social">Social</a>
+      <a href="spel.html" class="nav-play">Quiz</a>
     </nav>
   </header>
 
@@ -109,15 +125,8 @@
         <path d="M0 470 C 360 470, 560 520, 640 640"/>
         <path d="M1440 470 C 1080 470, 880 520, 800 640"/>
       </svg>
-      <h1 id="hero-title" data-i18n="index.h1"><span class="accent">Hur hållbart</span> är det <em>egentligen</em><span class="accent">?</span></h1>
-      <p class="lead" data-i18n="index.lead">En kurs om hållbar utveckling i fyra delar. Läs, titta på diagrammen och testa dig själv i quizen.</p>
-      <div class="hero-buttons">
-        <a class="btn area-btn area-kost" href="kost.html" data-i18n="btn.kost">Kost</a>
-        <a class="btn area-btn area-energi" href="energi.html" data-i18n="btn.energi">Energi</a>
-        <a class="btn area-btn area-transport" href="transport.html" data-i18n="btn.transport">Transport</a>
-        <a class="btn area-btn area-social" href="social.html" data-i18n="btn.social">Social</a>
-        <a class="btn btn-primary" href="spel.html"><span data-i18n="btn.quiz">Gör quizen</span> <span class="btn-mark" aria-hidden="true"></span></a>
-      </div>
+      <h1 id="hero-title"><span class="accent">Hur hållbart</span> är det <em>egentligen</em><span class="accent">?</span></h1>
+      <p class="lead">En kurs om hållbar utveckling i fyra delar. Läs, titta på diagrammen och testa dig själv i quizen.</p>
     </section>
 
     <!-- Panelen: de fyra områdena med ett nyckeltal var, och SDG-index 2026 -->
@@ -125,47 +134,47 @@
       <div class="board">
         <div class="board-grid">
           <div class="board-side">
-            <h2 class="board-title" id="board-title" data-i18n="board.title"><em>Världen</em> i siffror</h2>
-            <p data-i18n="board.text">Ett nyckeltal från varje område. Klicka på ett område för att läsa mer.</p>
-            <p class="board-label" data-i18n="board.areas">Fyra områden</p>
+            <h2 class="board-title" id="board-title"><em>Världen</em> i siffror</h2>
+            <p>Ett nyckeltal från varje område. Klicka på ett område för att läsa mer.</p>
+            <p class="board-label">Fyra områden</p>
             <ul class="board-list">
-              <li class="area-kost"><a href="kost.html"><span data-i18n="area.kost">Kost</span></a></li>
-              <li class="area-energi"><a href="energi.html"><span data-i18n="area.energi">Energi</span></a></li>
-              <li class="area-transport"><a href="transport.html"><span data-i18n="area.transport">Transport</span></a></li>
-              <li class="area-social"><a href="social.html"><span data-i18n="area.social">Social</span></a></li>
+              <li class="area-kost"><a href="kost.html"><span>Kost</span></a></li>
+              <li class="area-energi"><a href="energi.html"><span>Energi</span></a></li>
+              <li class="area-transport"><a href="transport.html"><span>Transport</span></a></li>
+              <li class="area-social"><a href="social.html"><span>Social</span></a></li>
             </ul>
           </div>
           <div class="board-main">
             <div class="kpi area-kost">
-              <p class="kpi-label" data-i18n="area.kost">Kost</p>
-              <p class="kpi-number" data-i18n="kpi.kost.num">10 %</p>
-              <p class="kpi-sub" data-i18n="kpi.kost.sub">av energin går vidare till nästa steg i näringskedjan<span>Därför kräver växtbaserad kost mindre mark</span></p>
+              <p class="kpi-label">Kost</p>
+              <p class="kpi-number">10 %</p>
+              <p class="kpi-sub">av energin går vidare till nästa steg i näringskedjan<span>Därför kräver växtbaserad kost mindre mark</span></p>
             </div>
             <div class="kpi area-energi">
-              <p class="kpi-label" data-i18n="area.energi">Energi</p>
-              <p class="kpi-number" data-i18n="kpi.energi.num">75 %</p>
-              <p class="kpi-sub" data-i18n="kpi.energi.sub">av världens växthusgasutsläpp kommer från energi<span>El och värme: 17 miljarder ton 2023</span></p>
+              <p class="kpi-label">Energi</p>
+              <p class="kpi-number">75 %</p>
+              <p class="kpi-sub">av världens växthusgasutsläpp kommer från energi<span>El och värme: 17 miljarder ton 2023</span></p>
             </div>
             <div class="kpi area-transport">
-              <p class="kpi-label" data-i18n="area.transport">Transport</p>
-              <p class="kpi-number" data-i18n="kpi.transport.num">1/3</p>
-              <p class="kpi-sub" data-i18n="kpi.transport.sub">av Sveriges utsläpp kommer från transporter<span>Målet: −70 % till 2030</span></p>
+              <p class="kpi-label">Transport</p>
+              <p class="kpi-number">1/3</p>
+              <p class="kpi-sub">av Sveriges utsläpp kommer från transporter<span>Målet: −70 % till 2030</span></p>
             </div>
             <div class="kpi area-social">
-              <p class="kpi-label" data-i18n="area.social">Social</p>
-              <p class="kpi-number" data-i18n="kpi.social.num">84,9 %</p>
-              <p class="kpi-sub" data-i18n="kpi.social.sub">röstade i riksdagsvalet 2026<span>Något fler än 2022</span></p>
+              <p class="kpi-label">Social</p>
+              <p class="kpi-number">84,9 %</p>
+              <p class="kpi-sub">röstade i riksdagsvalet 2026<span>Något fler än 2022</span></p>
             </div>
 
             <!-- SDG-index 2026: hur nära länderna är de 17 globala målen -->
             <figure class="board-chart">
-              <p class="figure-title" data-i18n="sdg.title">Hur nära är länderna de globala målen?</p>
-              <p class="figure-sub" data-i18n="sdg.sub">SDG-index 2026 rangordnar 169 länder från 0 till 100 efter hur väl de når de 17 globala målen. Sverige är markerat.</p>
+              <p class="figure-title">Hur nära är länderna de globala målen?</p>
+              <p class="figure-sub">SDG-index 2026 rangordnar 169 länder från 0 till 100 efter hur väl de når de 17 globala målen. Sverige är markerat.</p>
               <div class="figure-pair">
-                <div><p class="figure-part" data-i18n="sdg.top">De tio bästa</p><div data-chart="sdgTop"></div></div>
-                <div><p class="figure-part" data-i18n="sdg.bottom">De tio sista</p><div data-chart="sdgBottom"></div></div>
+                <div><p class="figure-part">De tio bästa</p><div data-chart="sdgTop"></div></div>
+                <div><p class="figure-part">De tio sista</p><div data-chart="sdgBottom"></div></div>
               </div>
-              <p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://www.nationthailand.com/sustainability/net-zero/40068008" target="_blank" rel="noopener" data-i18n="src.sdr">SDSN: Sustainable Development Report 2026, SDG-index (via Nation Thailand, 29 juni 2026)</a></p>
+              <p class="source"><span>Källa:</span> <a href="https://www.nationthailand.com/sustainability/net-zero/40068008" target="_blank" rel="noopener">SDSN: Sustainable Development Report 2026, SDG-index (via Nation Thailand, 29 juni 2026)</a></p>
             </figure>
           </div>
         </div>
@@ -176,79 +185,56 @@
     <section class="section" id="vad" aria-labelledby="vad-title">
       <div class="split">
         <div>
-          <h2 id="vad-title" data-i18n="what.title">Vad är hållbar utveckling?</h2>
+          <h2 id="vad-title">Vad är hållbar utveckling?</h2>
           <blockquote class="quote">
-            <p data-i18n="what.quote">”En hållbar utveckling är en utveckling som tillfredsställer dagens behov utan att äventyra kommande generationers möjligheter att tillfredsställa sina behov.”</p>
-            <footer data-i18n="what.quoteBy">Brundtlandrapporten <em>Vår gemensamma framtid</em>, FN 1987</footer>
+            <p>”En hållbar utveckling är en utveckling som tillfredsställer dagens behov utan att äventyra kommande generationers möjligheter att tillfredsställa sina behov.”</p>
+            <footer>Brundtlandrapporten <em>Vår gemensamma framtid</em>, FN 1987</footer>
           </blockquote>
-          <p data-i18n="what.p1">Hållbar utveckling betyder att vi ska kunna leva bra i dag utan att förstöra för dem som lever efter oss. Begreppet blev känt 1987 genom FN-rapporten <em>Vår gemensamma framtid</em>. Den kallas ofta Brundtlandrapporten.</p>
-          <p data-i18n="what.p2">Hållbarhet brukar delas in i tre delar som hänger ihop:</p>
+          <p>Hållbar utveckling betyder att vi ska kunna leva bra i dag utan att förstöra för dem som lever efter oss. Begreppet blev känt 1987 genom FN-rapporten <em>Vår gemensamma framtid</em>. Den kallas ofta Brundtlandrapporten.</p>
+          <p>Hållbarhet brukar delas in i tre delar som hänger ihop:</p>
           <div class="dims">
-            <p class="dim" data-i18n="what.d1"><strong>Miljö</strong>Naturen: klimatet, luften, vattnet och den biologiska mångfalden.</p>
-            <p class="dim" data-i18n="what.d2"><strong>Ekonomisk</strong>En ekonomi som fungerar länge utan att slita ut människor eller natur.</p>
-            <p class="dim" data-i18n="what.d3"><strong>Social</strong>Människor: hälsa, jämlikhet och att alla får sina grundbehov uppfyllda.</p>
+            <p class="dim"><strong>Miljö</strong>Naturen: klimatet, luften, vattnet och den biologiska mångfalden.</p>
+            <p class="dim"><strong>Ekonomisk</strong>En ekonomi som fungerar länge utan att slita ut människor eller natur.</p>
+            <p class="dim"><strong>Social</strong>Människor: hälsa, jämlikhet och att alla får sina grundbehov uppfyllda.</p>
           </div>
-          <p data-i18n="what.p3">År 2015 enades FN:s medlemsländer om <strong>Agenda 2030</strong> med 17 globala mål. Bland annat ska vi stoppa klimatförändringarna, ge alla rent vatten och minska fattigdomen.</p>
+          <p>År 2015 enades FN:s medlemsländer om <strong>Agenda 2030</strong> med 17 globala mål. Bland annat ska vi stoppa klimatförändringarna, ge alla rent vatten och minska fattigdomen.</p>
         </div>
         <figure class="venn-figure">
-        <svg class="venn" viewBox="0 0 420 400" role="img" aria-label="Tre överlappande cirklar: social, miljö och ekonomisk hållbarhet. Där social och miljö möts står uthållig, där social och ekonomisk möts rättvis och där miljö och ekonomisk möts livskraftig. I mitten, där alla tre möts, står hållbar utveckling." data-i18n-aria="venn.aria">
-          <circle cx="210" cy="135" r="115" class="v-social"/>
-          <circle cx="145" cy="250" r="115" class="v-miljo"/>
-          <circle cx="275" cy="250" r="115" class="v-ekonomi"/>
-          <text x="210" y="62" class="v-big" data-i18n="venn.social">Social</text>
-          <text x="92" y="318" class="v-big" data-i18n="venn.miljo">Miljö</text>
-          <text x="328" y="318" class="v-big" data-i18n="venn.ekonomi">Ekonomisk</text>
-          <text x="140" y="168" class="v-small" data-i18n="venn.uthallig">Uthållig</text>
-          <text x="280" y="168" class="v-small" data-i18n="venn.rattvis">Rättvis</text>
-          <text x="210" y="320" class="v-small" data-i18n="venn.livskraftig">Livskraftig</text>
-          <circle cx="210" cy="212" r="44" class="v-center"/>
-          <text x="210" y="207" class="v-center-text" data-i18n="venn.hu1">Hållbar</text>
-          <text x="210" y="229" class="v-center-text" data-i18n="venn.hu2">utveckling</text>
-        </svg>
-          <figcaption data-i18n="what.cap">Hållbar utveckling uppstår där alla tre delar fungerar samtidigt. Bild: gruppen.</figcaption>
+        <img src="img/dimensioner.svg" alt="Diagram över miljömässig, ekonomisk och social hållbarhet.">
+          <figcaption>Hållbar utveckling uppstår där alla tre delar fungerar samtidigt. Bild: Chris.</figcaption>
         </figure>
       </div>
 
-      <h3 class="subhead" data-i18n="eco.title">Ekonomisk hållbarhet i praktiken</h3>
-      <p data-i18n="eco.p">Ekonomisk hållbarhet betyder att ekonomin ska kunna växa och fungera länge. Det får inte ske genom att vi slösar med jordens resurser eller skadar människor och natur. I praktiken handlar det om att:</p>
-      <ul class="eco-list">
-        <li data-i18n="eco.1"><strong>Klara kriser:</strong> företag och samhällen bygger en ekonomi som tål framtida kriser.</li>
-        <li data-i18n="eco.2"><strong>Hushålla med resurser:</strong> använda naturtillgångar och pengar på ett ansvarsfullt sätt.</li>
-        <li data-i18n="eco.3"><strong>Tänka cirkulärt:</strong> dela, låna, återanvända, laga och återvinna, så att mindre blir avfall.</li>
-        <li data-i18n="eco.4"><strong>Växa i balans:</strong> vinst får inte gå ut över mänskliga rättigheter, bra arbetsvillkor eller miljön.</li>
-      </ul>
-      <p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://www.regionstockholm.se/om-region-stockholm/hallbarhet/ekonomisk-hallbarhet/" target="_blank" rel="noopener" data-i18n="src.regionsthlm">Region Stockholm: Ekonomisk hållbarhet</a></p>
     </section>
 
     <!-- Så fungerar quizen -->
     <section class="section" aria-labelledby="spel-title">
-      <h2 id="spel-title" data-i18n="how.title">Så fungerar quizen</h2>
+      <h2 id="spel-title">Så fungerar quizen</h2>
       <ol class="steps">
         <li>
-          <h3 data-i18n="how.1.t">Välj område</h3>
-          <p data-i18n="how.1.p">Spela ett område i taget eller alla fyra. Varje område har fyra frågor.</p>
+          <h3>Välj område</h3>
+          <p>Spela ett område i taget eller alla fyra. Varje område har fyra frågor.</p>
         </li>
         <li>
-          <h3 data-i18n="how.2.t">Svara</h3>
-          <p data-i18n="how.2.p">Välj rätt svar av fyra, eller sortera alternativen i rätt ordning.</p>
+          <h3>Svara</h3>
+          <p>Välj rätt svar av fyra, eller sortera alternativen i rätt ordning.</p>
         </li>
         <li>
-          <h3 data-i18n="how.3.t">Se svaret</h3>
-          <p data-i18n="how.3.p">Du får direkt veta om du hade rätt, med en förklaring, ett diagram och en länk för att läsa mer.</p>
+          <h3>Se svaret</h3>
+          <p>Du får direkt veta om du hade rätt, med en förklaring, ett diagram och en länk för att läsa mer.</p>
         </li>
       </ol>
       <div class="center-actions">
-        <a class="btn btn-primary" href="spel.html"><span data-i18n="btn.quiz">Gör quizen</span> <span class="btn-mark" aria-hidden="true"></span></a>
+        <a class="btn btn-primary" href="spel.html"><span>Gör quizen</span> <span class="btn-mark" aria-hidden="true"></span></a>
       </div>
     </section>
 
     <div class="prose prose-sources">
       <section class="sources" aria-labelledby="sources-title">
-        <h2 id="sources-title" data-i18n="src.title">Källor</h2>
+        <h2 id="sources-title">Källor</h2>
         <ul>
-          <li><a href="https://sv.wikipedia.org/wiki/H%C3%A5llbar_utveckling" target="_blank" rel="noopener" data-i18n="src.wiki">Wikipedia: Hållbar utveckling</a></li>
-          <li><a href="https://www.regionstockholm.se/om-region-stockholm/hallbarhet/ekonomisk-hallbarhet/" target="_blank" rel="noopener" data-i18n="src.regionsthlm">Region Stockholm: Ekonomisk hållbarhet</a></li>
-          <li><a href="https://www.nationthailand.com/sustainability/net-zero/40068008" target="_blank" rel="noopener" data-i18n="src.sdr">SDSN: Sustainable Development Report 2026, SDG-index (via Nation Thailand, 29 juni 2026)</a></li>
+          <li><a href="https://sv.wikipedia.org/wiki/H%C3%A5llbar_utveckling" target="_blank" rel="noopener">Wikipedia: Hållbar utveckling</a></li>
+          <li><a href="https://www.nationthailand.com/sustainability/net-zero/40068008" target="_blank" rel="noopener">SDSN: Sustainable Development Report 2026, SDG-index (via Nation Thailand, 29 juni 2026)</a></li>
         </ul>
       </section>
     </div>
@@ -256,19 +242,16 @@
 
   <!-- Sidfot -->
   <footer class="site-footer">
-    <p data-i18n="foot.1">Hållbart läge är en prototyp för en webbkurs om hållbar utveckling, gjord för InfoHållbar AB på uppdrag av Yttersjö kommun.</p>
-    <p data-i18n="foot.2">Texter: Herman (Kost), Andi (Energi), Minh (Transport) och Chris (Social). Källor anges under varje diagram och längst ned på varje sida. Alla bilder och diagram är gjorda av gruppen.</p>
+    <p>Hållbart läge är en prototyp för en webbkurs om hållbar utveckling, gjord för InfoHållbar AB på uppdrag av Yttersjö kommun.</p>
+    <p>Texter: Herman (Kost), Andi (Energi), Minh (Transport) och Chris (Social). Källor anges under varje diagram och längst ned på varje sida. Alla bilder och diagram är gjorda av gruppen.</p>
   </footer>
 
   <!-- Skripten laddas i den här ordningen eftersom de bygger på varandra:
-       leaves.js (löven) -> i18n.js (språkmotor) -> lang/*.js (texter)
+       leaves.js (löven) -> texter.js (fasta texter)
        -> data.js (källor, diagramdata, quiz) -> charts.js (diagram)
        -> explore.js (källrader, bubblor i quizen) -> sidans egna skript -->
   <script src="js/leaves.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/lang/sv.js"></script>
-  <script src="js/lang/en.js"></script>
-  <script src="js/lang/es.js"></script>
+  <script src="js/texter.js"></script>
   <script src="js/data.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/explore.js"></script>

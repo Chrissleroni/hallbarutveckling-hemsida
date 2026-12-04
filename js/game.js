@@ -21,7 +21,7 @@
    en nästan rätt rangordning ger delpoäng (poängen minskar för varje steg
    en rad är fel placerad).
    Bästa resultat sparas i webbläsarens localStorage (fungerar även lokalt).
-   All text hämtas med t("nyckel") från js/lang/*.js.
+   All text hämtas med t("nyckel") från js/texter.js.
    ========================================================================== */
 
 var Game = (function () {
@@ -37,7 +37,7 @@ var Game = (function () {
 
   var fmt = Charts.fmt;
   var el = Charts.el;
-  var t = I18N.t;
+  var t = TEXT.t;
 
   /* ------------------------------------------------------------------------
      START
@@ -373,7 +373,7 @@ var Game = (function () {
       html += '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + s.name + '</a></li>';
     }
     if (q.section) {
-      html += '<li><a href="' + I18N.href(q.section) + '">' + t("fb.onPage", { area: DATA.areas[q.area].name }) + '</a></li>';
+      html += '<li><a href="' + q.section + '">' + t("fb.onPage", { area: DATA.areas[q.area].name }) + '</a></li>';
     }
     more.innerHTML = html + '</ul>';
 
@@ -422,8 +422,7 @@ var Game = (function () {
         '<h3>' + t("results.readMore") + '</h3>' +
         '<p class="read-more">' +
           Object.keys(DATA.areas).map(function (k) {
-            // I18N.href lägger till ?lang=xx så att språket följer med.
-            return '<a class="area-link area-' + k + '" href="' + I18N.href(DATA.areas[k].page) + '">' + DATA.areas[k].name + '</a>';
+            return '<a class="area-link area-' + k + '" href="' + DATA.areas[k].page + '">' + DATA.areas[k].name + '</a>';
           }).join("") +
         '</p>' +
         '<div class="game-actions">' +

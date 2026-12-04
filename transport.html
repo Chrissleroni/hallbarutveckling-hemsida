@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="meta.transport.title">Transport – Hållbart läge</title>
-  <meta name="description" content="Om transporternas utsläpp: kollektivtrafik, godstransporter, biodrivmedel och vätgas." data-i18n-content="meta.transport.desc">
+  <title>Transport – Hållbart läge</title>
+  <meta name="description" content="Om transporternas utsläpp: kollektivtrafik, godstransporter, biodrivmedel och vätgas.">
   <!-- Gemensam stilmall för alla sidor. Typsnittet är Times New Roman, som
        finns på alla datorer, så inget behöver laddas ned. -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="area-transport">
 
-  <a class="skip-link" href="#main" data-i18n="nav.skip">Hoppa till innehållet</a>
+  <a class="skip-link" href="#main">Hoppa till innehållet</a>
 
   <!-- Sidhuvud med logotyp, språkväljare och meny. Samma på alla sidor.
        Logotypen länkar till startsidan. Alla knappar har text. -->
@@ -20,20 +20,14 @@
       <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
       hållbart läge
     </a>
-    <!-- Språkväljare. Knapparna kopplas i js/i18n.js (I18N.apply). -->
-    <div class="lang-switch" role="group" aria-label="Välj språk" data-i18n-aria="nav.langGroup">
-      <button type="button" data-lang="sv" lang="sv" aria-label="Svenska">sv</button>
-      <button type="button" data-lang="en" lang="en" aria-label="English">en</button>
-      <button type="button" data-lang="es" lang="es" aria-label="Español">es</button>
-    </div>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n="nav.menu">Meny</button>
-    <nav id="site-nav" class="site-nav" aria-label="Huvudmeny" data-i18n-aria="nav.label">
-      <a href="index.html" data-i18n="nav.start">Start</a>
-      <a href="kost.html" class="area-kost" data-i18n="nav.kost">Kost</a>
-      <a href="energi.html" class="area-energi" data-i18n="nav.energi">Energi</a>
-      <a href="transport.html" class="area-transport" aria-current="page" data-i18n="nav.transport">Transport</a>
-      <a href="social.html" class="area-social" data-i18n="nav.social">Social</a>
-      <a href="spel.html" class="nav-play" data-i18n="nav.spel">Quiz</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Meny</button>
+    <nav id="site-nav" class="site-nav" aria-label="Huvudmeny">
+      <a href="index.html">Start</a>
+      <a href="kost.html" class="area-kost">Kost</a>
+      <a href="energi.html" class="area-energi">Energi</a>
+      <a href="transport.html" class="area-transport" aria-current="page">Transport</a>
+      <a href="social.html" class="area-social">Social</a>
+      <a href="spel.html" class="nav-play">Quiz</a>
     </nav>
   </header>
 
@@ -41,182 +35,182 @@
     <header class="area-hero">
       <div class="area-hero-inner">
         <div>
-          <p class="eyebrow-dot" data-i18n="area.n3">Område 3 av 4</p>
-          <h1 data-i18n="transport.h1"><span class="serif">Transport.</span> Samma resa, olika avtryck</h1>
-          <p class="lead" data-i18n="transport.lead">Varje dag flyttar vi oss själva och stora mängder gods. Det kostar klimatet mycket: transporter står för ungefär en tredjedel av Sveriges utsläpp av växthusgaser.</p>
+          <p class="eyebrow-dot">Område 3 av 4</p>
+          <h1><span class="serif">Transport.</span> Samma resa, olika avtryck</h1>
+          <p class="lead">Varje dag flyttar vi oss själva och stora mängder gods. Det kostar klimatet mycket: transporter står för ungefär en tredjedel av Sveriges utsläpp av växthusgaser.</p>
         </div>
-        <div class="area-hero-img"><img src="img/transport.svg" alt="Ett tåg på ett spår och en cykel bredvid." data-i18n-alt="transport.img" width="320" height="260"></div>
+        <div class="area-hero-img"><img src="img/transport.svg" alt="Ett tåg på ett spår och en cykel bredvid." width="320" height="260"></div>
       </div>
     </header>
 
     <article class="prose">
-      <p data-i18n="tr.intro">Hållbara transporter betyder att människor och varor kan ta sig fram smidigt och till rimlig kostnad, med så små utsläpp som möjligt. Här går vi igenom fyra delar: kollektivtrafik, godstransporter, biodrivmedel och vätgas.</p>
-      <nav class="toc" aria-label="Innehåll på sidan" data-i18n-aria="tr.toc.aria">
-        <p class="toc-title" data-i18n="toc.title">På den här sidan</p>
+      <p>Hållbara transporter betyder att människor och varor kan ta sig fram smidigt och till rimlig kostnad, med så små utsläpp som möjligt. Här går vi igenom fyra delar: kollektivtrafik, godstransporter, biodrivmedel och vätgas.</p>
+      <nav class="toc" aria-label="Innehåll på sidan">
+        <p class="toc-title">På den här sidan</p>
         <ol>
-          <li><a href="#utslapp" data-i18n="tr.toc.utslapp">Utsläppen måste minska snabbare</a></li>
-          <li><a href="#kollektivtrafik" data-i18n="tr.toc.kollektivtrafik">Kollektivtrafik</a></li>
-          <li><a href="#gods" data-i18n="tr.toc.gods">Godstransporter</a></li>
-          <li><a href="#biodrivmedel" data-i18n="tr.toc.biodrivmedel">Biodrivmedel</a></li>
-          <li><a href="#vatgas" data-i18n="tr.toc.vatgas">Vätgas</a></li>
-          <li><a href="#sammanfattning" data-i18n="tr.toc.sammanfattning">Sammanfattning</a></li>
+          <li><a href="#utslapp">Utsläppen måste minska snabbare</a></li>
+          <li><a href="#kollektivtrafik">Kollektivtrafik</a></li>
+          <li><a href="#gods">Godstransporter</a></li>
+          <li><a href="#biodrivmedel">Biodrivmedel</a></li>
+          <li><a href="#vatgas">Vätgas</a></li>
+          <li><a href="#sammanfattning">Sammanfattning</a></li>
         </ol>
       </nav>
-      <h2 id="utslapp" data-i18n="tr.h.utslapp">Utsläppen måste minska snabbare</h2>
-      <p data-i18n="tr.p1">Utsläppen från inrikes transporter har minskat med cirka 19 procent sedan 2010. Målet är att de ska minska med minst 70 procent till 2030.</p>
-      <p data-i18n="tr.p2">Det motsvarar 14,4 miljoner ton koldioxidekvivalenter (Mt CO₂e). Koldioxidekvivalenter betyder att alla växthusgaser räknas om till hur mycket koldioxid de motsvarar. Cirka 10,6 Mt återstår att minska på fem år.</p>
+      <h2 id="utslapp">Utsläppen måste minska snabbare</h2>
+      <p>Utsläppen från inrikes transporter har minskat med cirka 19 procent sedan 2010. Målet är att de ska minska med minst 70 procent till 2030.</p>
+      <p>Det motsvarar 14,4 miljoner ton koldioxidekvivalenter (Mt CO₂e). Koldioxidekvivalenter betyder att alla växthusgaser räknas om till hur mycket koldioxid de motsvarar. Cirka 10,6 Mt återstår att minska på fem år.</p>
       <figure class="figure">
-        <p class="figure-title" data-i18n="tr.f1.title">Målet är −70 %. Hittills: cirka −19 %.</p>
-        <p class="figure-sub" data-i18n="tr.f1.sub">Inrikes transporter, minskning av utsläppen sedan 2010. Hela stapeln är målet för 2030.</p>
+        <p class="figure-title">Målet är −70 %. Hittills: cirka −19 %.</p>
+        <p class="figure-sub">Inrikes transporter, minskning av utsläppen sedan 2010. Hela stapeln är målet för 2030.</p>
         <div data-chart="transportGoal"></div>
-        <p class="figure-caption" data-i18n="tr.f1.cap">Bild 1: Hur långt vi har kommit mot målet för 2030. Kvar: cirka 10,6 Mt CO₂e att minska på fem år.</p>
-        <p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/" target="_blank" rel="noopener" data-i18n="src.nvTransport">Naturvårdsverket: Utsläpp från inrikes transporter</a></p>
+        <p class="figure-caption">Bild 1: Hur långt vi har kommit mot målet för 2030. Kvar: cirka 10,6 Mt CO₂e att minska på fem år.</p>
+        <p class="source"><span>Källa:</span> <a href="https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/" target="_blank" rel="noopener">Naturvårdsverket: Utsläpp från inrikes transporter</a></p>
       </figure>
       <figure class="figure">
-        <p class="figure-title" data-i18n="tr.f2.title">Transportutsläppen måste minska mer till 2030</p>
-        <p class="figure-sub" data-i18n="tr.f2.sub">Inrikes transporter, miljoner ton CO₂e. Värdet för 2010 är beräknat.</p>
+        <p class="figure-title">Transportutsläppen måste minska mer till 2030</p>
+        <p class="figure-sub">Inrikes transporter, miljoner ton CO₂e. Värdet för 2010 är beräknat.</p>
         <div data-chart="transportMt"></div>
-        <p class="figure-caption" data-i18n="tr.f2.cap">Bild 2: Inrikes transporters utsläpp.</p>
-        <p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/" target="_blank" rel="noopener" data-i18n="src.nvTransport">Naturvårdsverket: Utsläpp från inrikes transporter</a></p>
+        <p class="figure-caption">Bild 2: Inrikes transporters utsläpp.</p>
+        <p class="source"><span>Källa:</span> <a href="https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/" target="_blank" rel="noopener">Naturvårdsverket: Utsläpp från inrikes transporter</a></p>
       </figure>
-      <h3 data-i18n="tr.h.nyckel">Nyckeltal</h3>
+      <h3>Nyckeltal</h3>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th scope="col" data-i18n="tbl.measure">Mått</th><th scope="col" data-i18n="tbl.value">Värde</th><th scope="col" data-i18n="tbl.source">Källa</th></tr></thead>
+          <thead><tr><th scope="col">Mått</th><th scope="col">Värde</th><th scope="col">Källa</th></tr></thead>
           <tbody>
-          <tr><td data-i18n="tr.t1.0.m">Transporternas andel av Sveriges utsläpp</td><td data-i18n="tr.t1.0.v">ungefär en tredjedel</td><td><a href="https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/" target="_blank" rel="noopener" data-i18n="src.nvTransport">Naturvårdsverket: Utsläpp från inrikes transporter</a></td></tr>
-          <tr><td data-i18n="tr.t1.1.m">Förändring av utsläppen 2025 jämfört med 2024</td><td data-i18n="tr.t1.1.v">−4 %</td><td><a href="https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/" target="_blank" rel="noopener" data-i18n="src.nvTransport">Naturvårdsverket: Utsläpp från inrikes transporter</a></td></tr>
-          <tr><td data-i18n="tr.t1.2.m">Förändring sedan 2010</td><td data-i18n="tr.t1.2.v">cirka −19 %</td><td><a href="https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/" target="_blank" rel="noopener" data-i18n="src.nvTransport">Naturvårdsverket: Utsläpp från inrikes transporter</a></td></tr>
-          <tr><td data-i18n="tr.t1.3.m">Transporternas andel av Skånes utsläpp, 2023</td><td data-i18n="tr.t1.3.v">36 %</td><td><a href="https://www.lansstyrelsen.se/skane/miljo-och-vatten/energi--och-klimatomstallning/klimat--och-energistrategi-for-skane.html" target="_blank" rel="noopener" data-i18n="src.lstSkane">Länsstyrelsen Skåne: Klimat- och energistrategi för Skåne</a></td></tr>
+          <tr><td>Transporternas andel av Sveriges utsläpp</td><td>ungefär en tredjedel</td><td><a href="https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/" target="_blank" rel="noopener">Naturvårdsverket: Utsläpp från inrikes transporter</a></td></tr>
+          <tr><td>Förändring av utsläppen 2025 jämfört med 2024</td><td>−4 %</td><td><a href="https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/" target="_blank" rel="noopener">Naturvårdsverket: Utsläpp från inrikes transporter</a></td></tr>
+          <tr><td>Förändring sedan 2010</td><td>cirka −19 %</td><td><a href="https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/" target="_blank" rel="noopener">Naturvårdsverket: Utsläpp från inrikes transporter</a></td></tr>
+          <tr><td>Transporternas andel av Skånes utsläpp, 2023</td><td>36 %</td><td><a href="https://www.lansstyrelsen.se/skane/miljo-och-vatten/energi--och-klimatomstallning/klimat--och-energistrategi-for-skane.html" target="_blank" rel="noopener">Länsstyrelsen Skåne: Klimat- och energistrategi för Skåne</a></td></tr>
           </tbody>
         </table>
       </div>
-      <h2 id="kollektivtrafik" data-i18n="tr.h.koll">Kollektivtrafik</h2>
-      <p data-i18n="tr.p3">Kollektivtrafik betyder att många reser tillsammans i buss, tåg eller spårvagn i stället för i varsin bil. I städer kan den ersätta många bilresor och minska både utsläpp och trängsel.</p>
-      <div class="why"><p class="why-label" data-i18n="why.label">Varför det spelar roll</p><p data-i18n="tr.why1">En välfylld buss eller ett tåg släpper ut mycket mindre per person än en bil. Skånetrafiken räknar med 5 gram koldioxidekvivalenter per personkilometer, alltså när en person reser en kilometer. För bil är siffran 138 gram. Bilens värde är Skånetrafikens egen beräkning och utgår från 1,3 personer per bil. Men människor väljer bara kollektivtrafik om resan är smidig, pålitlig och prisvärd. Annars tar de bilen.</p></div>
+      <h2 id="kollektivtrafik">Kollektivtrafik</h2>
+      <p>Kollektivtrafik betyder att många reser tillsammans i buss, tåg eller spårvagn i stället för i varsin bil. I städer kan den ersätta många bilresor och minska både utsläpp och trängsel.</p>
+      <div class="why"><p class="why-label">Varför det spelar roll</p><p>En välfylld buss eller ett tåg släpper ut mycket mindre per person än en bil. Skånetrafiken räknar med 5 gram koldioxidekvivalenter per personkilometer, alltså när en person reser en kilometer. För bil är siffran 138 gram. Bilens värde är Skånetrafikens egen beräkning och utgår från 1,3 personer per bil. Men människor väljer bara kollektivtrafik om resan är smidig, pålitlig och prisvärd. Annars tar de bilen.</p></div>
       <figure class="figure">
-        <p class="figure-title" data-i18n="tr.f3.title">Bilen släpper ut ungefär 28 gånger mer per person</p>
-        <p class="figure-sub" data-i18n="tr.f3.sub">Men bilen dominerar fortfarande resandet.</p>
+        <p class="figure-title">Bilen släpper ut ungefär 28 gånger mer per person</p>
+        <p class="figure-sub">Men bilen dominerar fortfarande resandet.</p>
         <div class="figure-pair">
-          <div><p class="figure-part" data-i18n="tr.f3.a">Gram CO₂e per personkilometer</p><div data-chart="perKm"></div></div>
-          <div><p class="figure-part" data-i18n="tr.f3.b">Antal resor 2024, miljoner</p><div data-chart="trips"></div></div>
+          <div><p class="figure-part">Gram CO₂e per personkilometer</p><div data-chart="perKm"></div></div>
+          <div><p class="figure-part">Antal resor 2024, miljoner</p><div data-chart="trips"></div></div>
         </div>
-        <p class="figure-caption" data-i18n="tr.f3.cap">Bild 3: Utsläpp per personkilometer (Skånetrafiken) och antal resor 2024 (Trafikanalys).</p>
-        <p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://www.skanetrafiken.se/globalassets/dokumentbank/miljo/hallbarhetsredovisning-2024-210x297mm-28-april.pdf" target="_blank" rel="noopener" data-i18n="src.skanetrafiken">Skånetrafiken: Hållbarhetsredovisning 2024</a>, <a href="https://prod.trafa.se/globalassets/statistik/resvanor/2025/resvanor-i-sverige-2024.pdf" target="_blank" rel="noopener" data-i18n="src.trafaResvanor">Trafikanalys: Resvanor i Sverige 2024</a></p>
+        <p class="figure-caption">Bild 3: Utsläpp per personkilometer (Skånetrafiken) och antal resor 2024 (Trafikanalys).</p>
+        <p class="source"><span>Källa:</span> <a href="https://www.skanetrafiken.se/globalassets/dokumentbank/miljo/hallbarhetsredovisning-2024-210x297mm-28-april.pdf" target="_blank" rel="noopener">Skånetrafiken: Hållbarhetsredovisning 2024</a>, <a href="https://prod.trafa.se/globalassets/statistik/resvanor/2025/resvanor-i-sverige-2024.pdf" target="_blank" rel="noopener">Trafikanalys: Resvanor i Sverige 2024</a></p>
       </figure>
-      <h3 data-i18n="tr.h.koll2">Fakta om kollektivtrafik</h3>
+      <h3>Fakta om kollektivtrafik</h3>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th scope="col" data-i18n="tbl.measure">Mått</th><th scope="col" data-i18n="tbl.value">Värde</th><th scope="col" data-i18n="tbl.source">Källa</th></tr></thead>
+          <thead><tr><th scope="col">Mått</th><th scope="col">Värde</th><th scope="col">Källa</th></tr></thead>
           <tbody>
-          <tr><td data-i18n="tr.t2.0.m">Andel av resorna med kollektivtrafik 2023: Lund / Skåne</td><td data-i18n="tr.t2.0.v">28 % / 25 %</td><td><a href="https://prod.trafa.se/globalassets/statistik/resvanor/2025/resvanor-i-sverige-2024.pdf" target="_blank" rel="noopener" data-i18n="src.trafaResvanor">Trafikanalys: Resvanor i Sverige 2024</a></td></tr>
-          <tr><td data-i18n="tr.t2.1.m">Skånetrafikens resor 2024</td><td data-i18n="tr.t2.1.v">172,4 miljoner</td><td><a href="https://www.skanetrafiken.se/globalassets/dokumentbank/miljo/hallbarhetsredovisning-2024-210x297mm-28-april.pdf" target="_blank" rel="noopener" data-i18n="src.skanetrafiken">Skånetrafiken: Hållbarhetsredovisning 2024</a></td></tr>
-          <tr><td data-i18n="tr.t2.2.m">Skånetrafikens marknadsandel 2024 / mål 2030</td><td data-i18n="tr.t2.2.v">30 % / 40 %</td><td><a href="https://www.skanetrafiken.se/globalassets/dokumentbank/miljo/hallbarhetsredovisning-2024-210x297mm-28-april.pdf" target="_blank" rel="noopener" data-i18n="src.skanetrafiken">Skånetrafiken: Hållbarhetsredovisning 2024</a></td></tr>
-          <tr><td data-i18n="tr.t2.3.m">Elbussar i Skånetrafiken</td><td data-i18n="tr.t2.3.v">394 av 1 085</td><td><a href="https://www.skanetrafiken.se/globalassets/dokumentbank/miljo/hallbarhetsredovisning-2024-210x297mm-28-april.pdf" target="_blank" rel="noopener" data-i18n="src.skanetrafiken">Skånetrafiken: Hållbarhetsredovisning 2024</a></td></tr>
+          <tr><td>Andel av resorna med kollektivtrafik 2023: Lund / Skåne</td><td>28 % / 25 %</td><td><a href="https://prod.trafa.se/globalassets/statistik/resvanor/2025/resvanor-i-sverige-2024.pdf" target="_blank" rel="noopener">Trafikanalys: Resvanor i Sverige 2024</a></td></tr>
+          <tr><td>Skånetrafikens resor 2024</td><td>172,4 miljoner</td><td><a href="https://www.skanetrafiken.se/globalassets/dokumentbank/miljo/hallbarhetsredovisning-2024-210x297mm-28-april.pdf" target="_blank" rel="noopener">Skånetrafiken: Hållbarhetsredovisning 2024</a></td></tr>
+          <tr><td>Skånetrafikens marknadsandel 2024 / mål 2030</td><td>30 % / 40 %</td><td><a href="https://www.skanetrafiken.se/globalassets/dokumentbank/miljo/hallbarhetsredovisning-2024-210x297mm-28-april.pdf" target="_blank" rel="noopener">Skånetrafiken: Hållbarhetsredovisning 2024</a></td></tr>
+          <tr><td>Elbussar i Skånetrafiken</td><td>394 av 1 085</td><td><a href="https://www.skanetrafiken.se/globalassets/dokumentbank/miljo/hallbarhetsredovisning-2024-210x297mm-28-april.pdf" target="_blank" rel="noopener">Skånetrafiken: Hållbarhetsredovisning 2024</a></td></tr>
           </tbody>
         </table>
       </div>
-      <h2 id="gods" data-i18n="tr.h.gods">Godstransporter</h2>
-      <p data-i18n="tr.p4">Gods mäts i transportarbete, alltså hur många ton som flyttas och hur långt. Enheten är tonkilometer: ett ton som fraktas en kilometer är en tonkilometer. Drygt hälften av godstransporterna i Sverige går med lastbil. Resten går med sjöfart och järnväg.</p>
-      <div class="why"><p class="why-label" data-i18n="why.label">Varför det spelar roll</p><p data-i18n="tr.why2">Eftersom så mycket går på väg kan man vinna mycket på att flytta gods till järnväg och sjöfart, och på att fylla lastbilarna bättre. Där lastbilar behövs kan de bli eldrivna, men än så länge är elektriska lastbilar få.</p></div>
+      <h2 id="gods">Godstransporter</h2>
+      <p>Gods mäts i transportarbete, alltså hur många ton som flyttas och hur långt. Enheten är tonkilometer: ett ton som fraktas en kilometer är en tonkilometer. Drygt hälften av godstransporterna i Sverige går med lastbil. Resten går med sjöfart och järnväg.</p>
+      <div class="why"><p class="why-label">Varför det spelar roll</p><p>Eftersom så mycket går på väg kan man vinna mycket på att flytta gods till järnväg och sjöfart, och på att fylla lastbilarna bättre. Där lastbilar behövs kan de bli eldrivna, men än så länge är elektriska lastbilar få.</p></div>
       <figure class="figure">
-        <p class="figure-title" data-i18n="tr.f4.title">Fördelning av godstransportarbetet 2025</p>
-        <p class="figure-sub" data-i18n="tr.f4.sub">Andel av 98,8 miljarder tonkilometer.</p>
+        <p class="figure-title">Fördelning av godstransportarbetet 2025</p>
+        <p class="figure-sub">Andel av 98,8 miljarder tonkilometer.</p>
         <div data-chart="freight"></div>
-        <p class="figure-caption" data-i18n="tr.f4.cap">Bild 4: Fördelning av godstransportarbetet 2025.</p>
-        <p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://www.trafa.se/globalassets/statistik/transportarbete/2025/transportarbete-i-sverige-2000-2025.pdf" target="_blank" rel="noopener" data-i18n="src.trafaArbete">Trafikanalys: Transportarbete i Sverige 2000–2025</a></p>
+        <p class="figure-caption">Bild 4: Fördelning av godstransportarbetet 2025.</p>
+        <p class="source"><span>Källa:</span> <a href="https://www.trafa.se/globalassets/statistik/transportarbete/2025/transportarbete-i-sverige-2000-2025.pdf" target="_blank" rel="noopener">Trafikanalys: Transportarbete i Sverige 2000–2025</a></p>
       </figure>
-      <h3 data-i18n="tr.h.gods2">Fakta om godstransporter</h3>
+      <h3>Fakta om godstransporter</h3>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th scope="col" data-i18n="tbl.measure">Mått</th><th scope="col" data-i18n="tbl.value">Värde</th><th scope="col" data-i18n="tbl.source">Källa</th></tr></thead>
+          <thead><tr><th scope="col">Mått</th><th scope="col">Värde</th><th scope="col">Källa</th></tr></thead>
           <tbody>
-          <tr><td data-i18n="tr.t3.0.m">Totalt transportarbete 2025</td><td data-i18n="tr.t3.0.v">98,8 miljarder tonkilometer</td><td><a href="https://www.trafa.se/globalassets/statistik/transportarbete/2025/transportarbete-i-sverige-2000-2025.pdf" target="_blank" rel="noopener" data-i18n="src.trafaArbete">Trafikanalys: Transportarbete i Sverige 2000–2025</a></td></tr>
-          <tr><td data-i18n="tr.t3.1.m">Elektriska lastbilar, andel av transporterna 2025</td><td data-i18n="tr.t3.1.v">cirka 2 %</td><td><a href="https://www.trafa.se/globalassets/statistik/vagtrafik/lastbilstrafik/2026/lastbilstrafik-2025.pdf" target="_blank" rel="noopener" data-i18n="src.trafaLast2025">Trafikanalys: Lastbilstrafik 2025</a></td></tr>
-          <tr><td data-i18n="tr.t3.2.m">Tomkörning 2018 (lastbilar som kör utan last)</td><td data-i18n="tr.t3.2.v">knappt 16 %</td><td><a href="https://www.trafa.se/globalassets/statistik/vagtrafik/lastbilstrafik/2018/lastbilstrafik-2018.pdf" target="_blank" rel="noopener" data-i18n="src.trafaLast2018">Trafikanalys: Lastbilstrafik 2018</a></td></tr>
+          <tr><td>Totalt transportarbete 2025</td><td>98,8 miljarder tonkilometer</td><td><a href="https://www.trafa.se/globalassets/statistik/transportarbete/2025/transportarbete-i-sverige-2000-2025.pdf" target="_blank" rel="noopener">Trafikanalys: Transportarbete i Sverige 2000–2025</a></td></tr>
+          <tr><td>Elektriska lastbilar, andel av transporterna 2025</td><td>cirka 2 %</td><td><a href="https://www.trafa.se/globalassets/statistik/vagtrafik/lastbilstrafik/2026/lastbilstrafik-2025.pdf" target="_blank" rel="noopener">Trafikanalys: Lastbilstrafik 2025</a></td></tr>
+          <tr><td>Tomkörning 2018 (lastbilar som kör utan last)</td><td>knappt 16 %</td><td><a href="https://www.trafa.se/globalassets/statistik/vagtrafik/lastbilstrafik/2018/lastbilstrafik-2018.pdf" target="_blank" rel="noopener">Trafikanalys: Lastbilstrafik 2018</a></td></tr>
           </tbody>
         </table>
       </div>
       <aside class="note-box">
-        <h3 data-i18n="tr.elvag.t">Elvägen som aldrig blev av</h3>
-        <p data-i18n="tr.elvag.p">Sveriges första permanenta elväg, där fordon kan få el medan de kör, skulle byggas på E20 mellan Hallsberg och Örebro. Den blev aldrig av. Upphandlingen stoppades i augusti 2023, och vägen togs bort ur den nationella planen i februari 2025.</p>
-        <p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://bransch.trafikverket.se/en/startpage/projects/Road-construction-projects/electric-road-e20-hallsbergorebro/" target="_blank" rel="noopener" data-i18n="src.trafikverket">Trafikverket: Electric road E20 Hallsberg–Örebro</a></p>
+        <h3>Elvägen som aldrig blev av</h3>
+        <p>Sveriges första permanenta elväg, där fordon kan få el medan de kör, skulle byggas på E20 mellan Hallsberg och Örebro. Den blev aldrig av. Upphandlingen stoppades i augusti 2023, och vägen togs bort ur den nationella planen i februari 2025.</p>
+        <p class="source"><span>Källa:</span> <a href="https://bransch.trafikverket.se/en/startpage/projects/Road-construction-projects/electric-road-e20-hallsbergorebro/" target="_blank" rel="noopener">Trafikverket: Electric road E20 Hallsberg–Örebro</a></p>
       </aside>
-      <h2 id="biodrivmedel" data-i18n="tr.h.bio">Biodrivmedel</h2>
-      <p data-i18n="tr.p5">Biodrivmedel, som HVO (förnybar diesel), biogas och etanol, tillverkas av biologiska råvaror i stället för olja. De kan minska utsläppen från fordon som redan finns, utan att man behöver byta fordon.</p>
-      <div class="why"><p class="why-label" data-i18n="why.label">Varför det spelar roll</p><p data-i18n="tr.why3">Biodrivmedel är ett snabbt sätt att minska utsläppen från tung trafik. Men råvarorna är begränsade och måste komma från hållbara källor. Annars flyttar man bara problemet.</p></div>
-      <p data-i18n="tr.p6">Därför finns reduktionsplikt. Den innebär att de som säljer drivmedel måste minska utsläppen från sina drivmedel med en viss andel: 6 procent 2024 och 10 procent från juli 2025.</p>
+      <h2 id="biodrivmedel">Biodrivmedel</h2>
+      <p>Biodrivmedel, som HVO (förnybar diesel), biogas och etanol, tillverkas av biologiska råvaror i stället för olja. De kan minska utsläppen från fordon som redan finns, utan att man behöver byta fordon.</p>
+      <div class="why"><p class="why-label">Varför det spelar roll</p><p>Biodrivmedel är ett snabbt sätt att minska utsläppen från tung trafik. Men råvarorna är begränsade och måste komma från hållbara källor. Annars flyttar man bara problemet.</p></div>
+      <p>Därför finns reduktionsplikt. Den innebär att de som säljer drivmedel måste minska utsläppen från sina drivmedel med en viss andel: 6 procent 2024 och 10 procent från juli 2025.</p>
       <figure class="figure">
-        <p class="figure-title" data-i18n="tr.f5.title">Biodrivmedlen ökar: 17,2 % i början av 2026</p>
-        <p class="figure-sub" data-i18n="tr.f5.sub">Kvartalsandelar går inte att jämföra med helår (till exempel 26,6 % för 2023).</p>
+        <p class="figure-title">Biodrivmedlen ökar: 17,2 % i början av 2026</p>
+        <p class="figure-sub">Kvartalsandelar går inte att jämföra med helår (till exempel 26,6 % för 2023).</p>
         <div class="figure-pair">
-          <div><p class="figure-part" data-i18n="tr.f5.a">Andel biodrivmedel, första kvartalet</p><div data-chart="biofuel"></div></div>
-          <div><p class="figure-part" data-i18n="tr.f5.b">Reduktionsplikt, minskning av utsläppen</p><div data-chart="reduction"></div></div>
+          <div><p class="figure-part">Andel biodrivmedel, första kvartalet</p><div data-chart="biofuel"></div></div>
+          <div><p class="figure-part">Reduktionsplikt, minskning av utsläppen</p><div data-chart="reduction"></div></div>
         </div>
-        <p class="figure-caption" data-i18n="tr.f5.cap">Bild 5: Andel biodrivmedel av drivmedlen, första kvartalet (vänster), och reduktionsplikten (höger).</p>
-        <p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://drivkraftsverige.se/wp-content/uploads/2026/06/DS-2026-OBnr2-slutlig.pdf" target="_blank" rel="noopener" data-i18n="src.drivkraft2026">Drivkraft Sverige: Omställningsbarometern 2026 nr 2</a>, <a href="https://www.ekonomifakta.se/sakomraden/energi/styrmedel/reduktionsplikt_1211453.html" target="_blank" rel="noopener" data-i18n="src.ekonomifakta">Ekonomifakta: Reduktionsplikt</a></p>
+        <p class="figure-caption">Bild 5: Andel biodrivmedel av drivmedlen, första kvartalet (vänster), och reduktionsplikten (höger).</p>
+        <p class="source"><span>Källa:</span> <a href="https://drivkraftsverige.se/wp-content/uploads/2026/06/DS-2026-OBnr2-slutlig.pdf" target="_blank" rel="noopener">Drivkraft Sverige: Omställningsbarometern 2026 nr 2</a>, <a href="https://www.ekonomifakta.se/sakomraden/energi/styrmedel/reduktionsplikt_1211453.html" target="_blank" rel="noopener">Ekonomifakta: Reduktionsplikt</a></p>
       </figure>
-      <h3 data-i18n="tr.h.bio2">Fakta om biodrivmedel</h3>
+      <h3>Fakta om biodrivmedel</h3>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th scope="col" data-i18n="tbl.measure">Mått</th><th scope="col" data-i18n="tbl.value">Värde</th><th scope="col" data-i18n="tbl.source">Källa</th></tr></thead>
+          <thead><tr><th scope="col">Mått</th><th scope="col">Värde</th><th scope="col">Källa</th></tr></thead>
           <tbody>
-          <tr><td data-i18n="tr.t4.0.m">Andel biodrivmedel, helår 2022 / 2023</td><td data-i18n="tr.t4.0.v">26,4 / 26,6 %</td><td><a href="https://drivkraftsverige.se/app/uploads/2024/03/DS-2024-Omstallningsbarometer-nr1-mars-FINAL.pdf" target="_blank" rel="noopener" data-i18n="src.drivkraft2024">Drivkraft Sverige: Omställningsbarometern, mars 2024</a></td></tr>
+          <tr><td>Andel biodrivmedel, helår 2022 / 2023</td><td>26,4 / 26,6 %</td><td><a href="https://drivkraftsverige.se/app/uploads/2024/03/DS-2024-Omstallningsbarometer-nr1-mars-FINAL.pdf" target="_blank" rel="noopener">Drivkraft Sverige: Omställningsbarometern, mars 2024</a></td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note" data-i18n="tr.obs"><strong>Obs!</strong> Helår och första kvartal är olika perioder. Jämför därför inte 26,6 procent (helår 2023) direkt med 13,4 procent (första kvartalet 2024). Från 2026 räknar Drivkraft Sverige även in flytande fordonsgas. Med den metoden blir siffran för första kvartalet 2025 14,7 procent.</p>
-      <h2 id="vatgas" data-i18n="tr.h.vatgas">Vätgas</h2>
-      <p data-i18n="tr.p7">Vätgas kan användas i bränsleceller som driver elmotorer. Det enda som kommer ut ur fordonet är vatten. Därför kan vätgas bli ett komplement till batterier för tunga transporter, där batterier är svåra att använda.</p>
-      <div class="why"><p class="why-label" data-i18n="why.label">Varför det spelar roll</p><p data-i18n="tr.why4">Hur klimatsmart vätgas är beror helt på hur den tillverkas. Grå vätgas görs av naturgas och ger 9–12 kilo koldioxid per kilo vätgas. Grön vätgas görs med förnybar el och släpper nästan inte ut något.</p></div>
-      <p data-i18n="tr.p8">Vätgas är också dyr, och än så länge används den nästan inte alls i vägtrafiken. År 2023 gick 60 kiloton vätgas till vägtransporter i världen. Det är under 0,1 procent av all vätgas som används.</p>
+      <p class="note"><strong>Obs!</strong> Helår och första kvartal är olika perioder. Jämför därför inte 26,6 procent (helår 2023) direkt med 13,4 procent (första kvartalet 2024). Från 2026 räknar Drivkraft Sverige även in flytande fordonsgas. Med den metoden blir siffran för första kvartalet 2025 14,7 procent.</p>
+      <h2 id="vatgas">Vätgas</h2>
+      <p>Vätgas kan användas i bränsleceller som driver elmotorer. Det enda som kommer ut ur fordonet är vatten. Därför kan vätgas bli ett komplement till batterier för tunga transporter, där batterier är svåra att använda.</p>
+      <div class="why"><p class="why-label">Varför det spelar roll</p><p>Hur klimatsmart vätgas är beror helt på hur den tillverkas. Grå vätgas görs av naturgas och ger 9–12 kilo koldioxid per kilo vätgas. Grön vätgas görs med förnybar el och släpper nästan inte ut något.</p></div>
+      <p>Vätgas är också dyr, och än så länge används den nästan inte alls i vägtrafiken. År 2023 gick 60 kiloton vätgas till vägtransporter i världen. Det är under 0,1 procent av all vätgas som används.</p>
       <figure class="figure">
-        <p class="figure-title" data-i18n="tr.f6.title">Samma gas, helt olika klimatavtryck</p>
+        <p class="figure-title">Samma gas, helt olika klimatavtryck</p>
         <div class="figure-pair">
-          <div><p class="figure-part" data-i18n="tr.f6.a">Utsläpp vid tillverkning, kg CO₂ per kg vätgas</p><div data-chart="hydrogen"></div>
-            <p class="source"><span data-i18n="src.label">Källa:</span> <a href="https://www.volvogroup.com/se/sustainable-transportation/sustainable-solutions/hydrogen-fuel-cells.html" target="_blank" rel="noopener" data-i18n="src.volvo">Volvokoncernen: Vätgas och bränsleceller</a></p></div>
-          <div><p class="figure-part" data-i18n="tr.f6.b">Bränslecellslastbilar i världen: över 12 000. Varje prick är 5 %.</p>
-        <div class="truck-dots" role="img" aria-label="20 prickar, där varje prick är 5 procent av bränslecellslastbilarna i världen. 19 prickar är Kina, 1 prick är övriga världen." data-i18n-aria="trucks.aria"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot is-other"></span></div>
+          <div><p class="figure-part">Utsläpp vid tillverkning, kg CO₂ per kg vätgas</p><div data-chart="hydrogen"></div>
+            <p class="source"><span>Källa:</span> <a href="https://www.volvogroup.com/se/sustainable-transportation/sustainable-solutions/hydrogen-fuel-cells.html" target="_blank" rel="noopener">Volvokoncernen: Vätgas och bränsleceller</a></p></div>
+          <div><p class="figure-part">Bränslecellslastbilar i världen: över 12 000. Varje prick är 5 %.</p>
+        <div class="truck-dots" role="img" aria-label="20 prickar, där varje prick är 5 procent av bränslecellslastbilarna i världen. 19 prickar är Kina, 1 prick är övriga världen."><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span class="tdot is-other"></span></div>
         <ul class="truck-legend">
-          <li><span class="tdot" aria-hidden="true"></span><span data-i18n="trucks.cn">Kina, cirka 95 %</span></li>
-          <li><span class="tdot is-other" aria-hidden="true"></span><span data-i18n="trucks.other">Övriga världen</span></li>
+          <li><span class="tdot" aria-hidden="true"></span><span>Kina, cirka 95 %</span></li>
+          <li><span class="tdot is-other" aria-hidden="true"></span><span>Övriga världen</span></li>
         </ul>
-            <p class="source" data-i18n="tr.f6.src">Källa: IEA via ESI Africa.</p></div>
+            <p class="source">Källa: IEA via ESI Africa.</p></div>
         </div>
-        <p class="figure-caption" data-i18n="tr.f6.cap">Bild 6: Utsläpp vid tillverkning av vätgas (vänster) och bränslecellslastbilar i världen (höger).</p>
+        <p class="figure-caption">Bild 6: Utsläpp vid tillverkning av vätgas (vänster) och bränslecellslastbilar i världen (höger).</p>
       </figure>
-      <h2 id="sammanfattning" data-i18n="tr.h.summ">Sammanfattning</h2>
-      <p data-i18n="tr.p9">Ingen lösning räcker ensam. Alla fyra behövs:</p>
+      <h2 id="sammanfattning">Sammanfattning</h2>
+      <p>Ingen lösning räcker ensam. Alla fyra behövs:</p>
       <ul>
-        <li data-i18n="tr.sum.0"><strong>Kollektivtrafik</strong> minskar behovet av bilar.</li>
-        <li data-i18n="tr.sum.1"><strong>Järnväg och sjöfart</strong> tar gods från vägarna.</li>
-        <li data-i18n="tr.sum.2"><strong>Biodrivmedel</strong> ger snabba minskningar i fordon som redan finns.</li>
-        <li data-i18n="tr.sum.3"><strong>Vätgas</strong> kan bli ett komplement för de tyngsta transporterna.</li>
+        <li><strong>Kollektivtrafik</strong> minskar behovet av bilar.</li>
+        <li><strong>Järnväg och sjöfart</strong> tar gods från vägarna.</li>
+        <li><strong>Biodrivmedel</strong> ger snabba minskningar i fordon som redan finns.</li>
+        <li><strong>Vätgas</strong> kan bli ett komplement för de tyngsta transporterna.</li>
       </ul>
-      <p data-i18n="tr.p10">Med cirka 10,6 Mt kvar att minska till 2030 behöver alla fyra användas samtidigt.</p>
+      <p>Med cirka 10,6 Mt kvar att minska till 2030 behöver alla fyra användas samtidigt.</p>
       <!-- Uppmaning: testa dig på just det här området i quizen -->
       <div class="cta-band">
-        <p data-i18n="cta.transport">Vet du hur stor del av godset som går med lastbil?</p>
+        <p>Vet du hur stor del av godset som går med lastbil?</p>
         <div class="cta-actions">
-          <a class="btn btn-primary" href="spel.html#transport"><span data-i18n="cta.transport.btn">Gör quizen om transport</span> <span class="btn-mark" aria-hidden="true"></span></a>
-          <a class="btn btn-secondary" href="index.html" data-i18n="cta.back">Tillbaka till startsidan</a>
+          <a class="btn btn-primary" href="spel.html#transport"><span>Gör quizen om transport</span> <span class="btn-mark" aria-hidden="true"></span></a>
+          <a class="btn btn-secondary" href="index.html">Tillbaka till startsidan</a>
         </div>
       </div>
       <section class="sources" aria-labelledby="sources-title">
-        <h2 id="sources-title" data-i18n="src.title">Källor</h2>
+        <h2 id="sources-title">Källor</h2>
         <ul>
-          <li><a href="https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/" target="_blank" rel="noopener" data-i18n="src.nvTransport">Naturvårdsverket: Utsläpp från inrikes transporter</a></li>
-          <li><a href="https://www.lansstyrelsen.se/skane/miljo-och-vatten/energi--och-klimatomstallning/klimat--och-energistrategi-for-skane.html" target="_blank" rel="noopener" data-i18n="src.lstSkane">Länsstyrelsen Skåne: Klimat- och energistrategi för Skåne</a></li>
-          <li><a href="https://www.skanetrafiken.se/globalassets/dokumentbank/miljo/hallbarhetsredovisning-2024-210x297mm-28-april.pdf" target="_blank" rel="noopener" data-i18n="src.skanetrafiken">Skånetrafiken: Hållbarhetsredovisning 2024</a></li>
-          <li><a href="https://prod.trafa.se/globalassets/statistik/resvanor/2025/resvanor-i-sverige-2024.pdf" target="_blank" rel="noopener" data-i18n="src.trafaResvanor">Trafikanalys: Resvanor i Sverige 2024</a></li>
-          <li><a href="https://www.trafa.se/globalassets/statistik/transportarbete/2025/transportarbete-i-sverige-2000-2025.pdf" target="_blank" rel="noopener" data-i18n="src.trafaArbete">Trafikanalys: Transportarbete i Sverige 2000–2025</a></li>
-          <li><a href="https://www.trafa.se/globalassets/statistik/vagtrafik/lastbilstrafik/2026/lastbilstrafik-2025.pdf" target="_blank" rel="noopener" data-i18n="src.trafaLast2025">Trafikanalys: Lastbilstrafik 2025</a></li>
-          <li><a href="https://www.trafa.se/globalassets/statistik/vagtrafik/lastbilstrafik/2018/lastbilstrafik-2018.pdf" target="_blank" rel="noopener" data-i18n="src.trafaLast2018">Trafikanalys: Lastbilstrafik 2018</a></li>
-          <li><a href="https://bransch.trafikverket.se/en/startpage/projects/Road-construction-projects/electric-road-e20-hallsbergorebro/" target="_blank" rel="noopener" data-i18n="src.trafikverket">Trafikverket: Electric road E20 Hallsberg–Örebro</a></li>
-          <li><a href="https://drivkraftsverige.se/app/uploads/2024/03/DS-2024-Omstallningsbarometer-nr1-mars-FINAL.pdf" target="_blank" rel="noopener" data-i18n="src.drivkraft2024">Drivkraft Sverige: Omställningsbarometern, mars 2024</a></li>
-          <li><a href="https://drivkraftsverige.se/wp-content/uploads/2026/06/DS-2026-OBnr2-slutlig.pdf" target="_blank" rel="noopener" data-i18n="src.drivkraft2026">Drivkraft Sverige: Omställningsbarometern 2026 nr 2</a></li>
-          <li><a href="https://www.ekonomifakta.se/sakomraden/energi/styrmedel/reduktionsplikt_1211453.html" target="_blank" rel="noopener" data-i18n="src.ekonomifakta">Ekonomifakta: Reduktionsplikt</a></li>
-          <li><a href="https://www.volvogroup.com/se/sustainable-transportation/sustainable-solutions/hydrogen-fuel-cells.html" target="_blank" rel="noopener" data-i18n="src.volvo">Volvokoncernen: Vätgas och bränsleceller</a></li>
+          <li><a href="https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/" target="_blank" rel="noopener">Naturvårdsverket: Utsläpp från inrikes transporter</a></li>
+          <li><a href="https://www.lansstyrelsen.se/skane/miljo-och-vatten/energi--och-klimatomstallning/klimat--och-energistrategi-for-skane.html" target="_blank" rel="noopener">Länsstyrelsen Skåne: Klimat- och energistrategi för Skåne</a></li>
+          <li><a href="https://www.skanetrafiken.se/globalassets/dokumentbank/miljo/hallbarhetsredovisning-2024-210x297mm-28-april.pdf" target="_blank" rel="noopener">Skånetrafiken: Hållbarhetsredovisning 2024</a></li>
+          <li><a href="https://prod.trafa.se/globalassets/statistik/resvanor/2025/resvanor-i-sverige-2024.pdf" target="_blank" rel="noopener">Trafikanalys: Resvanor i Sverige 2024</a></li>
+          <li><a href="https://www.trafa.se/globalassets/statistik/transportarbete/2025/transportarbete-i-sverige-2000-2025.pdf" target="_blank" rel="noopener">Trafikanalys: Transportarbete i Sverige 2000–2025</a></li>
+          <li><a href="https://www.trafa.se/globalassets/statistik/vagtrafik/lastbilstrafik/2026/lastbilstrafik-2025.pdf" target="_blank" rel="noopener">Trafikanalys: Lastbilstrafik 2025</a></li>
+          <li><a href="https://www.trafa.se/globalassets/statistik/vagtrafik/lastbilstrafik/2018/lastbilstrafik-2018.pdf" target="_blank" rel="noopener">Trafikanalys: Lastbilstrafik 2018</a></li>
+          <li><a href="https://bransch.trafikverket.se/en/startpage/projects/Road-construction-projects/electric-road-e20-hallsbergorebro/" target="_blank" rel="noopener">Trafikverket: Electric road E20 Hallsberg–Örebro</a></li>
+          <li><a href="https://drivkraftsverige.se/app/uploads/2024/03/DS-2024-Omstallningsbarometer-nr1-mars-FINAL.pdf" target="_blank" rel="noopener">Drivkraft Sverige: Omställningsbarometern, mars 2024</a></li>
+          <li><a href="https://drivkraftsverige.se/wp-content/uploads/2026/06/DS-2026-OBnr2-slutlig.pdf" target="_blank" rel="noopener">Drivkraft Sverige: Omställningsbarometern 2026 nr 2</a></li>
+          <li><a href="https://www.ekonomifakta.se/sakomraden/energi/styrmedel/reduktionsplikt_1211453.html" target="_blank" rel="noopener">Ekonomifakta: Reduktionsplikt</a></li>
+          <li><a href="https://www.volvogroup.com/se/sustainable-transportation/sustainable-solutions/hydrogen-fuel-cells.html" target="_blank" rel="noopener">Volvokoncernen: Vätgas och bränsleceller</a></li>
         </ul>
       </section>
     </article>
@@ -224,19 +218,16 @@
 
   <!-- Sidfot -->
   <footer class="site-footer">
-    <p data-i18n="foot.1">Hållbart läge är en prototyp för en webbkurs om hållbar utveckling, gjord för InfoHållbar AB på uppdrag av Yttersjö kommun.</p>
-    <p data-i18n="foot.2">Texter: Herman (Kost), Andi (Energi), Minh (Transport) och Chris (Social). Källor anges under varje diagram och längst ned på varje sida. Alla bilder och diagram är gjorda av gruppen.</p>
+    <p>Hållbart läge är en prototyp för en webbkurs om hållbar utveckling, gjord för InfoHållbar AB på uppdrag av Yttersjö kommun.</p>
+    <p>Texter: Herman (Kost), Andi (Energi), Minh (Transport) och Chris (Social). Källor anges under varje diagram och längst ned på varje sida. Alla bilder och diagram är gjorda av gruppen.</p>
   </footer>
 
   <!-- Skripten laddas i den här ordningen eftersom de bygger på varandra:
-       leaves.js (löven) -> i18n.js (språkmotor) -> lang/*.js (texter)
+       leaves.js (löven) -> texter.js (fasta texter)
        -> data.js (källor, diagramdata, quiz) -> charts.js (diagram)
        -> explore.js (källrader, bubblor i quizen) -> sidans egna skript -->
   <script src="js/leaves.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/lang/sv.js"></script>
-  <script src="js/lang/en.js"></script>
-  <script src="js/lang/es.js"></script>
+  <script src="js/texter.js"></script>
   <script src="js/data.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/explore.js"></script>
